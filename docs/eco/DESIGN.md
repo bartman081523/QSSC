@@ -6,16 +6,41 @@ audit semantics of the upstream `READ_RNG` chain (PR #53/#54) are carried
 over by construction. Plan of record: fork plan
 `qssc-fork-eco-qrng` (2026-09-09), Denkmodus SciMind4SystemicRigorMind.
 
-## Status (M1 complete, 2026-09-09)
+## Status (M1 complete, M2a schematic complete — 2026-09-09)
 
 | Item | State |
 |------|-------|
 | M0 scaffold (`firmware/eco/`, `hardware/eco/`, `docs/eco/`) | done |
 | M1 firmware MVP on ESP32-S3 devkit (S4-only) | **done, verified on hardware** |
-| M2 KiCad board + PCBWay order | open |
+| M2a KiCad schematic + ERC | **done — 0 errors / 0 warnings** (see below) |
+| M2b PCB layout, DRC, Gerbers + PCBWay order | open |
 | M3 bring-up characterization (G1, G4) | open |
 | M4 audit/API parity + full G3 | open |
 | M5 ququint monitor + research demo | open |
+
+### M2a schematic (generated, ERC 0/0)
+
+`hardware/eco/kicad/eco_entropycore.kicad_sch` is emitted by
+`hardware/eco/tools/gen_eco_sch.py` (+ `eco_*.py` modules): KiCad-8-format
+A3 sheet, embedded `QSSC:` symbols with datasheet-verified pinouts, 70
+parts / 29 BOM rows, 47 connected nets + 30 deliberately unconnected pins.
+ERC (KiCad 10.0.6): **0 errors, 0 warnings** — `erc.json` in the same
+directory.
+
+Corrections folded into the generated design (each verified against the
+part datasheet before the ERC run): D3 anode to the 3V3 rail / cathode to
+M1 (trough clamp of the rail-clamped charge pump), R8 = 1k between VPUMP
+and ZN (zener bias feed from the charge-pump rail), R4 = IO45 pull-down
+(boot-strap polarity), and the LED orientation fix (anode top for
+D5/D6/D7, cathode to GND). Footprints are provisional until M2b.
+
+ERC severities `lib_symbol_issues` / `footprint_link_issues` are set to
+*ignore* in `eco_entropycore.kicad_pro` — justified: symbols are generated
+and embedded (no external QSSC lib to diff against; the generator's own
+net/geometry checks take that role), and footprints are provisional until
+the layout. Generation-time self-checks: every net ≥ 2 pins, no duplicate
+references, no label/power pin inside a wire, all connection points on the
+1.27 mm grid.
 
 ### M1 verification (ESP32-S3 devkit, CH343 @ /dev/ttyACM1, 115200)
 
@@ -95,7 +120,7 @@ SHA-256 (mbedtls, bundled with the Arduino core), 48 debiased bytes in →
 | G3 | ≥ 1 Mbit conditioned output passes monobit/runs/autocorrelation/Maurer + χ² | preview-level stats ok (M1); full suite open (M4) |
 | G4 | S3 noise-vs-current exponent 0.5 ± 0.1 | open (M3) |
 | G5 | kept ≤ raw/2 checkable from the reply | **PASS on-device** (M1) |
-| G6 | KiCad DRC/ERC 0/0, BOM ≤ €15, hand-solderable, Gerbers+CPL | open (M2) |
+| G6 | KiCad DRC/ERC 0/0, BOM ≤ €15, hand-solderable, Gerbers+CPL | **ERC 0/0 done** (M2a); DRC/Gerbers open (M2b), BOM ≈ €9.50 |
 
 ## Honesty register (what this is NOT)
 

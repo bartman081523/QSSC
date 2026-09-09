@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "filename": "eco_entropycore.kicad_pro",
+    "version": 1
+  },
+  "erc": {
+    "rule_severities": {
+      "lib_symbol_issues": "ignore",
+      "footprint_link_issues": "ignore"
+    }
+  },
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "text_variables": {}
+}
