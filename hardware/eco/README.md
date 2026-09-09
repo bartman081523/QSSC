@@ -8,7 +8,7 @@ hand-solderable. Plan of record: `docs/eco/DESIGN.md` (gate register G1–G6).
 `kicad/eco_entropycore.kicad_sch` is **generated**, not hand-drawn:
 `tools/gen_eco_sch.py` together with the `eco_*.py` modules emits the
 KiCad-8-format A3 sheet with embedded `QSSC:` symbols, deterministic UUIDs,
-the BOM (`BOM-eco.csv`, 29 rows) and the ERC severity settings. Regenerate
+the BOM (`BOM-eco.csv`, 28 rows) and the ERC severity settings. Regenerate
 with:
 
 ```bash
@@ -50,5 +50,6 @@ BOM target ≈ €9.50 (single quantity), PCB 5 pcs ≈ €8–15 → total ≈ 
 Gate G6 (ERC/DRC 0/0, hand-solderable, Gerbers + CPL) must pass before
 ordering — ERC half passed; DRC/Gerbers follow the PCB layout.
 
-Status: schematic done (M2a), PCB layout open (M2b). Firmware MVP runs on
-any ESP32-S3 devkit in the meantime — see `firmware/eco/`.
+Status: schematic done (M2a, incl. the simulation-driven change `R14` 1M0 —
+see `sim/` and `docs/eco/SIMULATION.md`), PCB layout open (M2b). Firmware
+MVP runs on any ESP32-S3 devkit in the meantime — see `firmware/eco/`.

@@ -22,7 +22,8 @@ def s3_zone():
               ref_xy=(172.72, 162.56), val_xy=(170.18, 176.53)))
     a(R("R12", "470k", 140.97, 191.77, ("L", "TIA_IN"), ("L", "S3TIA")))
     a(C("C11", "4.7p", 148.59, 191.77, ("L", "TIA_IN"), ("L", "S3TIA")))
-    # second stage: gain approx -24 (R14 240k / R13 10k), AC-coupled
+    # second stage: gain approx -100 (R14 1M / R13 10k), AC-coupled;
+    # R14 1M (sim finding F1: x24 was below the ADC noise floor)
     a(C("C12", "100n", 191.77, 168.91, ("L", "S3TIA"), ("L", "S3IN2")))
     a(R("R15", "1M", 201.93, 175.26, ("L", "S3IN2"), ("L", "VREF")))
     a(ic_unit("QSSC:TLV9002", "U4", 2, 162.56, 207.01,
@@ -31,7 +32,7 @@ def s3_zone():
               ref_xy=(162.56, 200.66), val_xy=(162.56, 219.71),
               hide_value=True))
     a(R("R13", "10k", 132.08, 200.66, ("L", "S3FB"), ("L", "VREF")))
-    a(R("R14", "240k", 139.7, 200.66, ("L", "S3FB"), ("L", "S3OUT")))
+    a(R("R14", "1M", 139.7, 200.66, ("L", "S3FB"), ("L", "S3OUT")))
     # output: R17 1k + C14 10n low-pass into ADC_S3 (IO2)
     a(R("R17", "1k", 186.69, 203.2, ("L", "S3OUT"), ("L", "ADC_S3")))
     a(C("C14", "10n", 195.58, 203.2, ("L", "ADC_S3"), ("P", "GND")))

@@ -1,0 +1,196 @@
+{
+  "grade": "sim_s1 v1 (analytic phase diffusion + Monte-Carlo LSB)",
+  "topology": "3-inv ring (U5) XOR 5-inv ring (U6) -> U7.1 -> GPIO4 PCNT; U5D buffers RING_B -> PUMP_CLK",
+  "params": {
+    "f_a_mhz": 15.15,
+    "f_b_mhz": 9.09,
+    "f_xor_toggle_mhz": 24.24,
+    "tpd_spread": 0.25
+  },
+  "sweep_rows": [
+    {
+      "sigma_c_ps": 5.0,
+      "gate_ms": 0.1,
+      "sigma_n_counts": 0.006,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 5.0,
+      "gate_ms": 1.0,
+      "sigma_n_counts": 0.019,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 5.0,
+      "gate_ms": 10.0,
+      "sigma_n_counts": 0.06,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 5.0,
+      "gate_ms": 100.0,
+      "sigma_n_counts": 0.189,
+      "p1": 0.008,
+      "h_inf_per_bit": 0.012,
+      "h_inf_rate_bps": 0.1,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 10.0,
+      "gate_ms": 0.1,
+      "sigma_n_counts": 0.012,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 10.0,
+      "gate_ms": 1.0,
+      "sigma_n_counts": 0.038,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 10.0,
+      "gate_ms": 10.0,
+      "sigma_n_counts": 0.119,
+      "p1": 0.0,
+      "h_inf_per_bit": 0.0,
+      "h_inf_rate_bps": 0.0,
+      "lag1_corr": -0.0
+    },
+    {
+      "sigma_c_ps": 10.0,
+      "gate_ms": 100.0,
+      "sigma_n_counts": 0.377,
+      "p1": 0.186,
+      "h_inf_per_bit": 0.297,
+      "h_inf_rate_bps": 3.0,
+      "lag1_corr": 0.004
+    },
+    {
+      "sigma_c_ps": 20.0,
+      "gate_ms": 0.1,
+      "sigma_n_counts": 0.024,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 20.0,
+      "gate_ms": 1.0,
+      "sigma_n_counts": 0.075,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 20.0,
+      "gate_ms": 10.0,
+      "sigma_n_counts": 0.239,
+      "p1": 0.037,
+      "h_inf_per_bit": 0.054,
+      "h_inf_rate_bps": 5.4,
+      "lag1_corr": -0.0
+    },
+    {
+      "sigma_c_ps": 20.0,
+      "gate_ms": 100.0,
+      "sigma_n_counts": 0.755,
+      "p1": 0.461,
+      "h_inf_per_bit": 0.892,
+      "h_inf_rate_bps": 8.9,
+      "lag1_corr": -0.001
+    },
+    {
+      "sigma_c_ps": 50.0,
+      "gate_ms": 0.1,
+      "sigma_n_counts": 0.06,
+      "p1": 0.0,
+      "h_inf_per_bit": -0.0,
+      "h_inf_rate_bps": -0.0,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 50.0,
+      "gate_ms": 1.0,
+      "sigma_n_counts": 0.189,
+      "p1": 0.008,
+      "h_inf_per_bit": 0.012,
+      "h_inf_rate_bps": 11.6,
+      "lag1_corr": 0.0
+    },
+    {
+      "sigma_c_ps": 50.0,
+      "gate_ms": 10.0,
+      "sigma_n_counts": 0.597,
+      "p1": 0.391,
+      "h_inf_per_bit": 0.714,
+      "h_inf_rate_bps": 71.4,
+      "lag1_corr": 0.003
+    },
+    {
+      "sigma_c_ps": 50.0,
+      "gate_ms": 100.0,
+      "sigma_n_counts": 1.887,
+      "p1": 0.501,
+      "h_inf_per_bit": 0.997,
+      "h_inf_rate_bps": 10.0,
+      "lag1_corr": -0.003
+    }
+  ],
+  "best_case": {
+    "sigma_c_ps": 50.0,
+    "gate_ms": 10.0,
+    "sigma_n_counts": 0.597,
+    "p1": 0.391,
+    "h_inf_per_bit": 0.714,
+    "h_inf_rate_bps": 71.4,
+    "lag1_corr": 0.003
+  },
+  "deterministic_beat_example": {
+    "sigma_c_ps": 5.0,
+    "gate_ms": 0.1,
+    "sigma_n_counts": 0.006,
+    "p1": 0.0,
+    "h_inf_per_bit": -0.0,
+    "h_inf_rate_bps": -0.0,
+    "lag1_corr": 0.0
+  },
+  "dff_alternative_estimate_bps": 758264.0,
+  "dff_alternative_note": "74HC74 DFF (RING_B clocks a sample of RING_A) would give ~1e6 bit/s of race events but is NOT in the BOM as drawn.",
+  "checks": [
+    {
+      "name": "ring frequencies: A ~ 15 MHz, B ~ 9 MHz, XOR toggle ~ 24 MHz",
+      "pass": true
+    },
+    {
+      "name": "PCNT-LSB entropy is jitter-limited: best swept gate yields < 150 bit/s (plan claim of >= 100 kbit/s NOT supported)",
+      "pass": true
+    },
+    {
+      "name": "deterministic-beat regime exists (sigma_n < 0.5 gives h_inf ~ 0 while weak tests pass)",
+      "pass": true
+    },
+    {
+      "name": "DFF-sampling alternative would reach 1e5-1e6 bit/s",
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "note": "S1 as drawn (PCNT count-LSB) is entropy-poor: the raw count is deterministic, only thermal phase diffusion carries randomness.  This is a DESIGN FINDING, not a sim artifact: keep S1 as a secondary/clock source and either add a DFF sampler (M2b) or re-scope the S1 plan claim before G1."
+}

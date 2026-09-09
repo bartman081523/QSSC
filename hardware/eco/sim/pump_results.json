@@ -1,0 +1,220 @@
+{
+  "grade": "sim_pump v3 (ngspice)",
+  "tool": "ngspice",
+  "models": {
+    "BAT54": "IS=3.4e-8 N=1.05 RS=0.9 CJO=12p M=0.33 BV=30 IBV=1u",
+    "BZX55C5V1": "IS=5e-14 N=1.0 RS=45 BV=5.1 IBV=1m CJO=250p",
+    "driver": "PULSE behind R = 50 ohm"
+  },
+  "ring_b_nominal_mhz": 9.09,
+  "sweeps": [
+    {
+      "f_clk_mhz": 5.0,
+      "c17": "100n",
+      "vp_avg": 5.8509,
+      "vp_pp": 9.536e-06,
+      "vz_avg": 5.12443,
+      "m1_min": 3.00361,
+      "m1_max": 6.14232,
+      "id2_pk": 0.00471701,
+      "id3_pk": 0.0047393,
+      "iclk_pk": 0.00788276,
+      "iz_avg": 0.00072647,
+      "verdict_as_drawn": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "f_clk_mhz": 9.09,
+      "c17": "100n",
+      "vp_avg": 5.83289,
+      "vp_pp": 6.21214e-06,
+      "vz_avg": 5.12308,
+      "m1_min": 2.99918,
+      "m1_max": 6.12384,
+      "id2_pk": 0.00471497,
+      "id3_pk": 0.00476246,
+      "iclk_pk": 0.00790289,
+      "iz_avg": 0.0007098100000000001,
+      "verdict_as_drawn": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "f_clk_mhz": 12.5,
+      "c17": "100n",
+      "vp_avg": 5.81368,
+      "vp_pp": 5.09052e-06,
+      "vz_avg": 5.12162,
+      "m1_min": 2.99485,
+      "m1_max": 6.10413,
+      "id2_pk": 0.0047134,
+      "id3_pk": 0.00478828,
+      "iclk_pk": 0.00792512,
+      "iz_avg": 0.0006920599999999997,
+      "verdict_as_drawn": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "f_clk_mhz": 9.09,
+      "c17": "10n",
+      "vp_avg": 5.76129,
+      "vp_pp": 0.00278179,
+      "vz_avg": 5.11757,
+      "m1_min": 2.99023,
+      "m1_max": 6.06191,
+      "id2_pk": 0.00475059,
+      "id3_pk": 0.00481079,
+      "iclk_pk": 0.00794863,
+      "iz_avg": 0.0006437200000000001,
+      "checks_fix": [
+        {
+          "name": "VPUMP in 5.2..6.4 V",
+          "pass": true
+        },
+        {
+          "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass_fix": true
+    },
+    {
+      "f_clk_mhz": 9.09,
+      "c17": "1n",
+      "vp_avg": 5.70647,
+      "vp_pp": 0.00310772,
+      "vz_avg": 5.11319,
+      "m1_min": 2.98364,
+      "m1_max": 6.01716,
+      "id2_pk": 0.00474581,
+      "id3_pk": 0.00480461,
+      "iclk_pk": 0.00788165,
+      "iz_avg": 0.0005932800000000001,
+      "checks_fix": [
+        {
+          "name": "VPUMP in 5.2..6.4 V",
+          "pass": true
+        },
+        {
+          "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass_fix": true
+    },
+    {
+      "f_clk_mhz": 9.09,
+      "c17": "470p",
+      "vp_avg": 5.59871,
+      "vp_pp": 0.0044359,
+      "vz_avg": 5.10405,
+      "m1_min": 2.97253,
+      "m1_max": 5.9223,
+      "id2_pk": 0.00477795,
+      "id3_pk": 0.00488119,
+      "iclk_pk": 0.0078414,
+      "iz_avg": 0.0004946599999999996,
+      "checks_fix": [
+        {
+          "name": "VPUMP in 5.2..6.4 V",
+          "pass": true
+        },
+        {
+          "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass_fix": true
+    },
+    {
+      "f_clk_mhz": 9.09,
+      "c17": "220p",
+      "vp_avg": 5.25286,
+      "vp_pp": 0.00919539,
+      "vz_avg": 5.06517,
+      "m1_min": 2.94995,
+      "m1_max": 5.60448,
+      "id2_pk": 0.0091389,
+      "id3_pk": 0.0097548,
+      "iclk_pk": 0.00988615,
+      "iz_avg": 0.0001876899999999999,
+      "checks_fix": [
+        {
+          "name": "VPUMP in 5.2..6.4 V",
+          "pass": true
+        },
+        {
+          "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+          "pass": false
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass_fix": false
+    }
+  ],
+  "as_drawn_pass": true,
+  "recommended_c17": "100n (keep as drawn)",
+  "recommended": null,
+  "finding": "C17 = 100 nF PASSES AS DRAWN: VPUMP 5.81-5.85 V, I_z 0.69-0.73 mA over the whole 5.0-12.5 MHz RING_B spread, ripple < 10 uV pp, port peaks < 10 mA.  The earlier 'ratchet-limited' verdict came from a v1 deck with D1 wired forward (sim artifact, not a design defect) and from a linearized hand model outside its validity regime.  The sweep confirms larger C17 gives MORE zener current (220p -> 0.19 mA FAIL, 470p -> 0.50, 1n -> 0.59, 10n -> 0.64, 100n -> 0.71 mA), so the as-drawn value is kept: no schematic change."
+}

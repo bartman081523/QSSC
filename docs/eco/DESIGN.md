@@ -13,6 +13,7 @@ over by construction. Plan of record: fork plan
 | M0 scaffold (`firmware/eco/`, `hardware/eco/`, `docs/eco/`) | done |
 | M1 firmware MVP on ESP32-S3 devkit (S4-only) | **done, verified on hardware** |
 | M2a KiCad schematic + ERC | **done — 0 errors / 0 warnings** (see below) |
+| M2a pre-bring-up simulation suite | **done — finding F1 folded back into the schematic** (see `SIMULATION.md`) |
 | M2b PCB layout, DRC, Gerbers + PCBWay order | open |
 | M3 bring-up characterization (G1, G4) | open |
 | M4 audit/API parity + full G3 | open |
@@ -23,7 +24,7 @@ over by construction. Plan of record: fork plan
 `hardware/eco/kicad/eco_entropycore.kicad_sch` is emitted by
 `hardware/eco/tools/gen_eco_sch.py` (+ `eco_*.py` modules): KiCad-8-format
 A3 sheet, embedded `QSSC:` symbols with datasheet-verified pinouts, 70
-parts / 29 BOM rows, 47 connected nets + 30 deliberately unconnected pins.
+parts / 28 BOM rows, 47 connected nets + 30 deliberately unconnected pins.
 ERC (KiCad 10.0.6): **0 errors, 0 warnings** — `erc.json` in the same
 directory.
 
@@ -41,6 +42,17 @@ net/geometry checks take that role), and footprints are provisional until
 the layout. Generation-time self-checks: every net ≥ 2 pins, no duplicate
 references, no label/power pin inside a wire, all connection points on the
 1.27 mm grid.
+
+### Pre-bring-up simulation (before M2b)
+
+`hardware/eco/sim/` simulates power budget, charge pump (ngspice), and all
+three analog sources *before* any layout spend. One schematic change came
+out of it and was folded back into the generator: **R14 240k → 1M0** (S3
+stage-2 gain ×24 → ×100: the ×24 signal sat below the ADC noise floor).
+The charge pump passes as drawn (C17 = 100 nF) — the earlier
+"ratchet-limited" verdict was a simulation artifact (v1 deck with the
+zener D1 wired forward), not a design defect. Full findings F1–F4,
+including the S1 entropy re-scope (F2), in `docs/eco/SIMULATION.md`.
 
 ### M1 verification (ESP32-S3 devkit, CH343 @ /dev/ttyACM1, 115200)
 
@@ -70,7 +82,7 @@ source (S1/S2/S3 analog, S4 internal) -> raw bits
 
 | Source | Physics | Hardware | State |
 |--------|---------|----------|-------|
-| S1 ring-oscillator jitter | thermal noise → phase jitter of two incommensurate rings | 2× 74HC04 | M2 board |
+| S1 ring-oscillator jitter | thermal noise → phase jitter of two incommensurate rings | 2× 74HC04 | M2 board (⚠ PCNT-LSB entropy is jitter-limited, see honesty register) |
 | S2 Zener avalanche | tunneling-seeded impact ionization (BZX55C5V1 + TLV9002 ×100) | analog | M2 board |
 | S3 shot-noise photodiode | photon arrival statistics (**quantum-origin**, √I self-test = G4) | BPW34 + LED + TIA | M2 board |
 | S4 internal TRNG (M1) | Espressif hardware RNG; `bootloader_random_enable()` adds ADC/SAR entropy so `esp_random()` is true-random without WiFi/BT | on-chip | **active** |
@@ -118,7 +130,7 @@ SHA-256 (mbedtls, bundled with the Arduino core), 48 debiased bytes in →
 | G1 | source characterization (p1, τ, min-entropy) per source, documented | open (M3) |
 | G2 | injected 0xFF/0x00/0x55 streams all rejected | **PASS on-device** (M1) |
 | G3 | ≥ 1 Mbit conditioned output passes monobit/runs/autocorrelation/Maurer + χ² | preview-level stats ok (M1); full suite open (M4) |
-| G4 | S3 noise-vs-current exponent 0.5 ± 0.1 | open (M3) |
+| G4 | S3 noise-vs-current exponent 0.5 ± 0.1 | open (M3); sim: with R14 1M0 the shot term carries 0.88 of the output variance at nominal coupling — measurable |
 | G5 | kept ≤ raw/2 checkable from the reply | **PASS on-device** (M1) |
 | G6 | KiCad DRC/ERC 0/0, BOM ≤ €15, hand-solderable, Gerbers+CPL | **ERC 0/0 done** (M2a); DRC/Gerbers open (M2b), BOM ≈ €9.50 |
 
@@ -131,5 +143,14 @@ SHA-256 (mbedtls, bundled with the Arduino core), 48 debiased bytes in →
   claim is CONDITIONAL on gate G4 passing. Without G4, the board is a
   physical TRNG, not a quantum RNG. The claim follows the measurement,
   never the reverse.
+- S1 as drawn (PCNT count-LSB of the ring-XOR) carries O(1–100 bit/s) of
+  real entropy (thermal phase diffusion), not the planned ≥ 100 kbit/s
+  (simulation finding F2). Its deterministic beat *looks* random in weak
+  tests with ≈ 0 min-entropy; S1 must not be credited beyond the measured
+  figure unless a DFF sampler is added (decision before M3).
+- S2's zener share of the noise is a G1 measurement, not a construction
+  guarantee: if the BZX55C5V1 runs quiet, the R11 1M Johnson term alone
+  already fills the channel (simulation finding F4) — the board would then
+  be a thermal TRNG on that path, not an avalanche RNG.
 - The ququint (GF(5)) layer planned for M5 is a monitoring/research add-on,
   never the cryptographic conditioner.

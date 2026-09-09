@@ -1,0 +1,215 @@
+{
+  "grade": "sim_s2 v1 (frequency-domain, numpy)",
+  "topology": "non-inverting x101 (R9 100k / R10 1k), C10 100n + R11 1M bias, LP 15.9 kHz -> ADC1_CH0 (IO1)",
+  "params": {
+    "gain_vv": 101.0,
+    "f_amp_khz": 9.9,
+    "f_lp_khz": 15.92,
+    "f_hp_hz": 1.59,
+    "r11_johnson_nv": 128.7,
+    "adc_noise_lsb": 2.5,
+    "adc_fs_max": 40000
+  },
+  "sweep_rows": [
+    {
+      "sv_nv_per_rtHz": 10.0,
+      "f_corner_1f": 0.0,
+      "sigma_out_mv": 1.109,
+      "sigma_total_lsb": 2.85,
+      "zener_share_of_var": 0.006,
+      "bits_per_sample": 3.56,
+      "raw_bit_rate_kbps": 142.4,
+      "indep_bit_rate_kbps": 70.5,
+      "cond_bit_rate_kbps": 11.7
+    },
+    {
+      "sv_nv_per_rtHz": 50.0,
+      "f_corner_1f": 0.0,
+      "sigma_out_mv": 1.184,
+      "sigma_total_lsb": 2.9,
+      "zener_share_of_var": 0.129,
+      "bits_per_sample": 3.58,
+      "raw_bit_rate_kbps": 143.3,
+      "indep_bit_rate_kbps": 71.0,
+      "cond_bit_rate_kbps": 11.8
+    },
+    {
+      "sv_nv_per_rtHz": 200.0,
+      "f_corner_1f": 0.0,
+      "sigma_out_mv": 2.029,
+      "sigma_total_lsb": 3.55,
+      "zener_share_of_var": 0.703,
+      "bits_per_sample": 3.87,
+      "raw_bit_rate_kbps": 155.0,
+      "indep_bit_rate_kbps": 76.7,
+      "cond_bit_rate_kbps": 12.8
+    },
+    {
+      "sv_nv_per_rtHz": 500.0,
+      "f_corner_1f": 0.0,
+      "sigma_out_mv": 4.394,
+      "sigma_total_lsb": 6.0,
+      "zener_share_of_var": 0.937,
+      "bits_per_sample": 4.63,
+      "raw_bit_rate_kbps": 185.3,
+      "indep_bit_rate_kbps": 91.7,
+      "cond_bit_rate_kbps": 15.3
+    },
+    {
+      "sv_nv_per_rtHz": 1000.0,
+      "f_corner_1f": 0.0,
+      "sigma_out_mv": 8.577,
+      "sigma_total_lsb": 10.93,
+      "zener_share_of_var": 0.983,
+      "bits_per_sample": 5.5,
+      "raw_bit_rate_kbps": 219.9,
+      "indep_bit_rate_kbps": 108.9,
+      "cond_bit_rate_kbps": 18.1
+    },
+    {
+      "sv_nv_per_rtHz": 10.0,
+      "f_corner_1f": 1000.0,
+      "sigma_out_mv": 1.112,
+      "sigma_total_lsb": 2.86,
+      "zener_share_of_var": 0.013,
+      "bits_per_sample": 3.56,
+      "raw_bit_rate_kbps": 142.4,
+      "indep_bit_rate_kbps": 70.5,
+      "cond_bit_rate_kbps": 11.8
+    },
+    {
+      "sv_nv_per_rtHz": 50.0,
+      "f_corner_1f": 1000.0,
+      "sigma_out_mv": 1.27,
+      "sigma_total_lsb": 2.96,
+      "zener_share_of_var": 0.243,
+      "bits_per_sample": 3.61,
+      "raw_bit_rate_kbps": 144.4,
+      "indep_bit_rate_kbps": 71.5,
+      "cond_bit_rate_kbps": 11.9
+    },
+    {
+      "sv_nv_per_rtHz": 200.0,
+      "f_corner_1f": 1000.0,
+      "sigma_out_mv": 2.737,
+      "sigma_total_lsb": 4.22,
+      "zener_share_of_var": 0.837,
+      "bits_per_sample": 4.12,
+      "raw_bit_rate_kbps": 164.9,
+      "indep_bit_rate_kbps": 81.7,
+      "cond_bit_rate_kbps": 13.6
+    },
+    {
+      "sv_nv_per_rtHz": 500.0,
+      "f_corner_1f": 1000.0,
+      "sigma_out_mv": 6.356,
+      "sigma_total_lsb": 8.27,
+      "zener_share_of_var": 0.97,
+      "bits_per_sample": 5.1,
+      "raw_bit_rate_kbps": 203.8,
+      "indep_bit_rate_kbps": 100.9,
+      "cond_bit_rate_kbps": 16.8
+    },
+    {
+      "sv_nv_per_rtHz": 1000.0,
+      "f_corner_1f": 1000.0,
+      "sigma_out_mv": 12.567,
+      "sigma_total_lsb": 15.79,
+      "zener_share_of_var": 0.992,
+      "bits_per_sample": 6.03,
+      "raw_bit_rate_kbps": 241.1,
+      "indep_bit_rate_kbps": 119.4,
+      "cond_bit_rate_kbps": 19.9
+    },
+    {
+      "sv_nv_per_rtHz": 10.0,
+      "f_corner_1f": 10000.0,
+      "sigma_out_mv": 1.146,
+      "sigma_total_lsb": 2.88,
+      "zener_share_of_var": 0.07,
+      "bits_per_sample": 3.57,
+      "raw_bit_rate_kbps": 142.9,
+      "indep_bit_rate_kbps": 70.7,
+      "cond_bit_rate_kbps": 11.8
+    },
+    {
+      "sv_nv_per_rtHz": 50.0,
+      "f_corner_1f": 10000.0,
+      "sigma_out_mv": 1.874,
+      "sigma_total_lsb": 3.41,
+      "zener_share_of_var": 0.652,
+      "bits_per_sample": 3.82,
+      "raw_bit_rate_kbps": 152.7,
+      "indep_bit_rate_kbps": 75.6,
+      "cond_bit_rate_kbps": 12.6
+    },
+    {
+      "sv_nv_per_rtHz": 200.0,
+      "f_corner_1f": 10000.0,
+      "sigma_out_mv": 6.154,
+      "sigma_total_lsb": 8.03,
+      "zener_share_of_var": 0.968,
+      "bits_per_sample": 5.05,
+      "raw_bit_rate_kbps": 202.1,
+      "indep_bit_rate_kbps": 100.1,
+      "cond_bit_rate_kbps": 16.7
+    },
+    {
+      "sv_nv_per_rtHz": 500.0,
+      "f_corner_1f": 10000.0,
+      "sigma_out_mv": 15.174,
+      "sigma_total_lsb": 18.99,
+      "zener_share_of_var": 0.995,
+      "bits_per_sample": 6.29,
+      "raw_bit_rate_kbps": 251.8,
+      "indep_bit_rate_kbps": 124.6,
+      "cond_bit_rate_kbps": 20.8
+    },
+    {
+      "sv_nv_per_rtHz": 1000.0,
+      "f_corner_1f": 10000.0,
+      "sigma_out_mv": 30.288,
+      "sigma_total_lsb": 37.67,
+      "zener_share_of_var": 0.999,
+      "bits_per_sample": 7.28,
+      "raw_bit_rate_kbps": 291.3,
+      "indep_bit_rate_kbps": 144.2,
+      "cond_bit_rate_kbps": 24.0
+    }
+  ],
+  "nominal": {
+    "sv_nv_per_rtHz": 200.0,
+    "f_corner_1f": 0.0,
+    "sigma_out_mv": 2.029,
+    "sigma_total_lsb": 3.55,
+    "zener_share_of_var": 0.703,
+    "bits_per_sample": 3.87,
+    "raw_bit_rate_kbps": 155.0,
+    "indep_bit_rate_kbps": 76.7,
+    "cond_bit_rate_kbps": 12.8
+  },
+  "checks": [
+    {
+      "name": "zener channel BW = min(GBW/gain, R16/C13) = ~9.9 kHz",
+      "pass": true
+    },
+    {
+      "name": "HP corner 1.6 Hz (R11 1M bias, C10 100n coupling)",
+      "pass": true
+    },
+    {
+      "name": "nominal sigma_total >= 3 LSB rms (source must dominate the ADC noise floor, ADC ~2.5 LSB Grade C)",
+      "pass": true
+    },
+    {
+      "name": "nominal decorrelated rate >= 20 kbit/s (plan target 5-20 kbit/s)",
+      "pass": true
+    },
+    {
+      "name": "output swing: 10 sigma < VREF headroom (1.65 V)",
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "note": "zener excess-noise PSD is Grade C: the sweep brackets the literature range for 5.1 V zeners at < 1 mA; G1 (M3) measures the actual device."
+}
