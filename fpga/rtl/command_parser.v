@@ -22,6 +22,10 @@
 //   CALIBRATE                              -> for each emitter: pump, read_all,
 //                                               store brightest detector
 //                                               -> cal_lut[em], then OK\n
+//   READ_RNG <n_bytes 1..256>              -> stream n_bytes of QRNG entropy
+//                                               from the dark-channel tap as
+//                                               lowercase hex, then
+//                                               " <raw_samples> <kept_bits>\n"
 //
 // The emitter commands drive a 3x TLC5947 constant-current LED driver over a
 // 4-wire SPI: SET_EMITTER arms per-channel 12-bit grayscale, DRIVE_PATTERN
@@ -83,6 +87,18 @@ module command_parser #(
     input      [5:0]  det_code_idx,
     input             det_sweep_done,
     output reg        det_code_ack,     // latched the code; advance the sweep
+    // QRNG entropy (qrng_entropy, fed by adc_reader's dark-channel RNG_SITE
+    // tap; issue #47). The parser only CONSUMES debiased words -- harvesting
+    // runs free in qrng_entropy regardless of whether a READ_RNG is pending.
+    input             rng_word_valid,    // 1-cycle pulse: rng_word is fresh
+    input      [31:0] rng_word,          // latest debiased 32-bit word
+    input      [15:0] rng_samples_seen,  // running raw-sample counter (wraps)
+    output wire       rng_flush,         // 1-cycle pulse at CMD_RNG dispatch:
+                                         // drops qrng_entropy's partial
+                                         // pair/word so the delivered word is
+                                         // built only from samples counted in
+                                         // this reply's <raw> delta (kept <=
+                                         // raw/2 audit invariant)
     // Calibration LUT readback (emitter pixel -> detector electrode)
     input      [5:0]  lut_rd_addr,
     output     [5:0]  lut_rd_data,
@@ -107,6 +123,7 @@ module command_parser #(
     localparam [3:0] CMD_SET       = 4'd8;   // SET_EMITTER (2 args: index, level)
     localparam [3:0] CMD_PATTERN   = 4'd9;   // DRIVE_PATTERN (1 arg: duration_ms)
     localparam [3:0] CMD_CLEAR_EM  = 4'd10;  // CLEAR_EMITTERS (0 args)
+    localparam [3:0] CMD_RNG       = 4'd11;  // READ_RNG (1 arg: n_bytes)
 
     // ---- FSM states --------------------------------------------------------
     localparam [3:0] S_IDLE          = 4'd0;
@@ -128,6 +145,10 @@ module command_parser #(
     // (The 4-bit FSM was full at 0..15, so the state reg is widened to 5 bits
     //  and this state lives above the original range.)
     localparam [4:0] S_EM_WAIT       = 5'd16;
+    // READ_RNG (QRNG): collect words, hex-stream them, send the raw/kept tail
+    localparam [4:0] S_RNG_WAIT      = 5'd17;
+    localparam [4:0] S_RNG_HEX       = 5'd18;
+    localparam [4:0] S_RNG_TAIL      = 5'd19;
 
     // ---- Line buffer ------------------------------------------------------
     reg [7:0] cmd_buffer [0:63];
@@ -148,8 +169,8 @@ module command_parser #(
 
     // ---- Reply / decimal encoder ------------------------------------------
     reg        reply_ok;        // 1=OK, 0=ERR (for the OK/ERR path)
-    reg [2:0]  reply_idx;
-    reg [2:0]  reply_len;       // number of bytes to send this chunk
+    reg [3:0]  reply_idx;       // 4 bits: the READ_RNG hex chunk sends 8 bytes
+    reg [3:0]  reply_len;       // number of bytes to send this chunk (max 8)
     reg [2:0]  reply_start;     // first reply_mem index to send
     reg [7:0]  reply_mem [0:7];
     reg        rall_loop;       // after this read_all code, loop for the next
@@ -157,6 +178,27 @@ module command_parser #(
     reg [15:0] code_latch;      // snapshot of det_code on code_valid (held stable
                                 // while the UART drains; the live det_code may
                                 // change once we ack the ADC reader sweep)
+
+    // ---- READ_RNG (QRNG entropy stream) ------------------------------------
+    reg [31:0] rng_buf [0:63];  // up to 256 bytes = the endpoint clamp
+    reg [6:0]  rng_need;        // words needed = ceil(n_bytes / 4)
+    reg [6:0]  rng_have;        // words collected so far
+    reg [6:0]  rng_hex_idx;     // word index currently being hex-streamed
+    reg [15:0] rng_raw_start;   // samples_seen when READ_RNG started (wrap-safe
+                                // raw delta = rng_samples_seen - rng_raw_start)
+    reg [15:0] rng_kept;        // kept bits delivered = words * 32
+    reg [31:0] rng_timeout;     // cycles spent waiting for words
+    reg [1:0]  rng_tail_phase;  // 0=hex streaming, 1=" <raw>" pending,
+                                // 2=" <kept>\n" pending
+    reg        rng_active;      // READ_RNG streaming in progress
+    // entropy-starved guard: ~2.7 s at 100 MHz. The real hardware taps one
+    // dark-channel sample per full scan (~93 us -> ~10.8 kS/s) and the
+    // von-Neumann extractor keeps p1*(1-p1) bits per sample (~0.25 for
+    // p1 ~ 0.52, down to ~1% for a badly-placed site; HARDWARE_DESIGN.md
+    // 15E), so a 256-byte READ_RNG needs ~0.8-20 s: at full yield it
+    // completes in under a second, a starved site answers ERR by timeout
+    // instead of returning entropy with unknown provenance.
+    localparam [31:0] RNG_TIMEOUT_CYCLES = 32'd268_435_456;  // 2^28
 
     // ---- Read-one / read-all mode flag ------------------------------------
     reg        read_all_mode;
@@ -173,6 +215,12 @@ module command_parser #(
     // ---- Calibration LUT (emitter pixel -> detector electrode) ------------
     reg [5:0] cal_lut [0:63];
     assign lut_rd_data = cal_lut[lut_rd_addr];
+
+    // QRNG flush strobe: high for the single S_DISPATCH cycle of a CMD_RNG
+    // dispatch (both the OK and the ERR/bounds path -- a flush on an invalid
+    // request only discards a partial word, which is always safe). fsm sits
+    // in S_DISPATCH for exactly one cycle, so this is a clean 1-cycle pulse.
+    assign rng_flush = (fsm == S_DISPATCH) && (cmd_id == CMD_RNG);
 
     // ---- TX engine (internal) ---------------------------------------------
     reg  [7:0] tx_din;
@@ -211,6 +259,27 @@ module command_parser #(
     wire [47:0] enc = enc_dec(code_latch);
     wire [2:0]  dlen = enc[42:40];      // low 3 bits of len (len is 1..5)
 
+    // hex nibble -> ASCII lowercase: matches the Python side's bytes.hex()
+    // ('0'-'9' = 0x30..0x39, 'a'-'f' = 0x61..0x66) so host code parses the
+    // RTL and simulated READ_RNG replies identically.
+    function [7:0] hexc;
+        input [3:0] n;
+        begin
+            hexc = (n < 4'd10) ? (8'h30 + n) : (8'h57 + n);
+        end
+    endfunction
+
+    // READ_RNG tail encoding: raw ADC samples consumed since the command
+    // arrived (wrap-safe 16-bit delta) and kept bits delivered (= words*32),
+    // both as decimal via enc_dec. Computed from live counters -- stable by
+    // the time S_RNG_TAIL runs because the free-running scan period is far
+    // longer than the hex streaming time.
+    wire [15:0] rng_raw_count = rng_samples_seen - rng_raw_start;
+    wire [47:0] enc_raw   = enc_dec(rng_raw_count);
+    wire [2:0]  dlen_raw  = enc_raw[42:40];
+    wire [47:0] enc_kept  = enc_dec(rng_kept);
+    wire [2:0]  dlen_kept = enc_kept[42:40];
+
     // separator after a count: newline for read_one / last read_all count, else space
     wire [7:0] code_sep = (read_all_mode && !code_is_last) ? 8'h20 : 8'h0A;
 
@@ -229,9 +298,17 @@ module command_parser #(
         current_num    = 32'd0;
         num_sign       = 1'b0;
         reply_ok       = 1'b1;
-        reply_idx      = 3'd0;
-        reply_len      = 3'd0;
+        reply_idx      = 4'd0;
+        reply_len      = 4'd0;
         reply_start    = 3'd0;
+        rng_need       = 7'd0;
+        rng_have       = 7'd0;
+        rng_hex_idx    = 7'd0;
+        rng_raw_start  = 16'd0;
+        rng_kept       = 16'd0;
+        rng_timeout    = 32'd0;
+        rng_tail_phase = 2'd0;
+        rng_active     = 1'b0;
         rall_loop      = 1'b0;
         code_is_last   = 1'b0;
         read_all_mode  = 1'b0;
@@ -307,16 +384,25 @@ module command_parser #(
             arg_idx        <= 3'd0;
             current_num    <= 32'd0;
             num_sign       <= 1'b0;
-            reply_idx      <= 3'd0;
-            reply_len      <= 3'd0;
+            reply_idx      <= 4'd0;
+            reply_len      <= 4'd0;
             reply_start    <= 3'd0;
-            // reply_mem only ever loads bytes [0..5] (max reply_len=6 for the
-            // 5-digit decimal count + separator; "OK\n"=3, "ERR\n"=4). Zero the
-            // upper two slots so the send FSM's reply_start+reply_idx index
-            // (a 3-bit value the synthesizer can't bound statically) never
-            // reads an undriven bit.
+            // reply_mem loads bytes [0..7] (READ_RNG hex chunks use all 8
+            // slots; the OK/ERR and decimal paths stay within [0..5]). Zero
+            // nothing extra here: every chunk that is sent also loads every
+            // byte it sends, and the reply_start+reply_idx index only ever
+            // reaches the slots the active chunk loaded (max index 7 for a
+            // hex chunk starting at 0, or 6/7 for the raw/kept tails).
             reply_mem[6]   <= 8'h00;
             reply_mem[7]   <= 8'h00;
+            rng_need       <= 7'd0;
+            rng_have       <= 7'd0;
+            rng_hex_idx    <= 7'd0;
+            rng_raw_start  <= 16'd0;
+            rng_kept       <= 16'd0;
+            rng_timeout    <= 32'd0;
+            rng_tail_phase <= 2'd0;
+            rng_active     <= 1'b0;
             rall_loop      <= 1'b0;
             code_is_last   <= 1'b0;
             read_all_mode  <= 1'b0;
@@ -504,6 +590,19 @@ module command_parser #(
                             cmd_str[6]=="A" && cmd_str[7]=="T" && cmd_str[8]=="E") begin
                             cmd_id <= CMD_CALIBRATE; arg_count <= 3'd0;
                             fsm    <= S_DISPATCH;
+                        end else if (cmd_len == 4'd8 &&
+                            // READ_RNG (8 chars) -- QRNG entropy stream
+                            cmd_str[0]=="R" && cmd_str[1]=="E" && cmd_str[2]=="A" &&
+                            cmd_str[3]=="D" && cmd_str[4]=="_" && cmd_str[5]=="R" &&
+                            cmd_str[6]=="N" && cmd_str[7]=="G") begin
+                            cmd_id <= CMD_RNG; arg_count <= 3'd1;
+                            if (!is_eol && ch == 8'h20) begin
+                                parse_idx <= parse_idx + 7'd1;
+                                fsm       <= S_ARGSP;
+                            end else begin
+                                cmd_id <= CMD_ERR;   // READ_RNG needs args
+                                fsm    <= S_DISPATCH;
+                            end
                         end else begin
                             cmd_id <= CMD_ERR;
                             fsm    <= S_DISPATCH;
@@ -675,6 +774,28 @@ module command_parser #(
                             cal_max_det  <= 6'd0;
                             fsm          <= S_CAL_DRIVE;
                         end
+                        CMD_RNG : begin
+                            // READ_RNG <n_bytes 1..256>: collect ceil(n/4)
+                            // debiased 32-bit words from qrng_entropy, stream
+                            // them as lowercase hex, then " <raw> <kept>\n".
+                            // rng_need uses 9-bit arithmetic: 256+3 overflows
+                            // an 8-bit adder.
+                            if ($signed(arg_vals[0]) <= 0 || arg_vals[0] > 32'd256) begin
+                                reply_ok <= 1'b0;            // ERR
+                                fsm      <= S_REPLY_LOAD;
+                            end else begin
+                                rng_need       <= (arg_vals[0][8:0] + 9'd3) >> 2;
+                                rng_have       <= 7'd0;
+                                rng_hex_idx    <= 7'd0;
+                                rng_raw_start  <= rng_samples_seen;
+                                rng_timeout    <= 32'd0;
+                                rng_tail_phase <= 2'd0;
+                                rng_active     <= 1'b1;
+                                read_all_mode  <= 1'b0;  // keep S_REPLY_SEND's
+                                rall_loop      <= 1'b0;  // read_all path off
+                                fsm            <= S_RNG_WAIT;
+                            end
+                        end
                         default : begin
                             reply_ok <= 1'b0;            // ERR
                             fsm      <= S_REPLY_LOAD;
@@ -738,16 +859,33 @@ module command_parser #(
                             if (rall_loop) begin
                                 rall_loop <= 1'b0;
                                 fsm       <= S_RALL_WAIT;
+                            end else if (rng_active && rng_tail_phase == 2'd0) begin
+                                // one READ_RNG hex word is out: stream the
+                                // next word, or move to the raw/kept tail.
+                                rng_hex_idx <= rng_hex_idx + 7'd1;
+                                if (rng_hex_idx + 7'd1 >= rng_have) begin
+                                    rng_tail_phase <= 2'd1;
+                                    fsm            <= S_RNG_TAIL;
+                                end else begin
+                                    fsm <= S_RNG_HEX;
+                                end
+                            end else if (rng_active && rng_tail_phase == 2'd1) begin
+                                rng_tail_phase <= 2'd2;   // " <raw>" done
+                                fsm            <= S_RNG_TAIL;
+                            end else if (rng_active) begin
+                                rng_active     <= 1'b0;   // " <kept>\n" done
+                                rng_tail_phase <= 2'd0;
+                                fsm            <= S_IDLE;
                             end else begin
                                 fsm <= S_IDLE;
                             end
                         end else begin
                             tx_load   <= 1'b1;
                             tx_din    <= reply_mem[reply_start + reply_idx];
-                            reply_idx <= reply_idx + 3'd1;
+                            reply_idx <= reply_idx + 4'd1;
                             // after sending the last byte of a read_all count,
                             // decide whether to loop for the next channel
-                            if (read_all_mode && (reply_idx + 3'd1 == reply_len))
+                            if (read_all_mode && (reply_idx + 4'd1 == reply_len))
                                 rall_loop <= !code_is_last;
                         end
                     end
@@ -826,6 +964,78 @@ module command_parser #(
                     if (em_busy_seen && !em_busy) begin
                         reply_ok <= 1'b1;
                         fsm      <= S_REPLY_LOAD;
+                    end
+                end
+
+                // ---- READ_RNG: collect rng_need debiased words ------------
+                S_RNG_WAIT : begin
+                    if (rng_word_valid) begin
+                        rng_buf[rng_have] <= rng_word;
+                        rng_have          <= rng_have + 7'd1;
+                        if (rng_have + 7'd1 >= rng_need) begin
+                            rng_kept <= (rng_have + 7'd1) << 5;  // words * 32
+                            fsm      <= S_RNG_HEX;
+                        end
+                    end else if (rng_timeout >= RNG_TIMEOUT_CYCLES) begin
+                        rng_active <= 1'b0;      // ERR path: stop the streamer
+                        reply_ok   <= 1'b0;
+                        fsm        <= S_REPLY_LOAD;
+                    end else begin
+                        rng_timeout <= rng_timeout + 32'd1;
+                    end
+                end
+
+                // ---- READ_RNG: stream one word as 8 lowercase hex chars ---
+                S_RNG_HEX : begin
+                    reply_mem[0] <= hexc(rng_buf[rng_hex_idx][31:28]);
+                    reply_mem[1] <= hexc(rng_buf[rng_hex_idx][27:24]);
+                    reply_mem[2] <= hexc(rng_buf[rng_hex_idx][23:20]);
+                    reply_mem[3] <= hexc(rng_buf[rng_hex_idx][19:16]);
+                    reply_mem[4] <= hexc(rng_buf[rng_hex_idx][15:12]);
+                    reply_mem[5] <= hexc(rng_buf[rng_hex_idx][11:8]);
+                    reply_mem[6] <= hexc(rng_buf[rng_hex_idx][7:4]);
+                    reply_mem[7] <= hexc(rng_buf[rng_hex_idx][3:0]);
+                    reply_start  <= 3'd0;
+                    reply_len    <= 4'd8;
+                    reply_idx    <= 4'd0;
+                    fsm          <= S_REPLY_SEND;
+                end
+
+                // ---- READ_RNG: tail chunks " <raw>" then " <kept>\n" ------
+                // enc_dec right-aligns its significant digits at mem[5]; the
+                // separator ' ' goes immediately BEFORE the first significant
+                // digit (mem[5-dlen]) so the chunk sent from reply_start
+                // carries exactly ' ' + digits (+ '\n' for the kept tail) --
+                // never stale bytes from the previous hex chunk.
+                S_RNG_TAIL : begin
+                    if (rng_tail_phase == 2'd1) begin
+                        // raw samples consumed since READ_RNG started
+                        reply_mem[1] <= enc_raw[39:32];      // tenk
+                        reply_mem[2] <= enc_raw[31:24];      // thou
+                        reply_mem[3] <= enc_raw[23:16];      // hund
+                        reply_mem[4] <= enc_raw[15:8];       // tens
+                        reply_mem[5] <= enc_raw[7:0];        // ones
+                        // ' ' goes AFTER the digit writes: enc_dec pads its
+                        // unused high digits with '0', and this slot overlaps
+                        // one of them -- the last write must win.
+                        reply_mem[3'd5 - dlen_raw] <= 8'h20; // ' '
+                        reply_start  <= 3'd5 - dlen_raw;
+                        reply_len    <= dlen_raw + 4'd1;
+                        reply_idx    <= 4'd0;
+                        fsm          <= S_REPLY_SEND;
+                    end else begin
+                        // kept bits delivered, then the reply newline
+                        reply_mem[1] <= enc_kept[39:32];
+                        reply_mem[2] <= enc_kept[31:24];
+                        reply_mem[3] <= enc_kept[23:16];
+                        reply_mem[4] <= enc_kept[15:8];
+                        reply_mem[5] <= enc_kept[7:0];
+                        reply_mem[6] <= 8'h0A;               // '\n'
+                        reply_mem[3'd5 - dlen_kept] <= 8'h20; // ' '
+                        reply_start  <= 3'd5 - dlen_kept;
+                        reply_len    <= dlen_kept + 4'd2;
+                        reply_idx    <= 4'd0;
+                        fsm          <= S_REPLY_SEND;
                     end
                 end
 

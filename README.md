@@ -29,7 +29,7 @@ NV-diamond *simulator* — into one coherent, renamed deliverable.
 | **Python core** | `qssc/` | `QSSCBackend` (Qiskit `BackendV2`), simulator, defect profiles, quantum circuits, fabrication-protocol model |
 | **REST backend** | `api/` | FastAPI app exposing the simulator, ODMR model, protocol and a circuit runner |
 | **Frontend** | `frontend/` | React 18 + Vite dashboard (ODMR chart, qubit grid, circuit runner, protocol viewer) |
-| **FPGA RTL** | `fpga/rtl` | 9 Verilog modules (Artix-7) — UART, SPI/ADF4351 PLL, 3× TLC5947 constant-current emitter driver + 8×8 CQD array, on-chip graphene/MoS₂ detector readout (TLV9004 TIA → AD7616 16-bit ADC → 9-wire SPI), command parser, top-level |
+| **FPGA RTL** | `fpga/rtl` | 10 Verilog modules (Artix-7) — UART, SPI/ADF4351 PLL, 3× TLC5947 constant-current emitter driver + 8×8 CQD array, on-chip graphene/MoS₂ detector readout (TLV9004 TIA → AD7616 16-bit ADC → 9-wire SPI), von-Neumann QRNG entropy (`qrng_entropy`), command parser, top-level |
 | **Hardware** | `hardware/` | KiCad PCB, XDC constraints, CNC G-code, `HARDWARE_DESIGN.md` |
 | **Protocol** | `docs/FABRICATION_PROTOCOL.md` | 5-section lab fabrication protocol, validated against published studies |
 | **Protocol (HTML)** | `docs/protocol.html` | Branded, print-ready HTML render of the protocol (regenerate with `python3 tools/build_protocol_html.py`) |
@@ -203,15 +203,17 @@ streamed over a **9-wire SPI bus** with **1 kHz lock-in** demodulation in the
 FPGA, an **ADF4351** microwave PLL, and a host UART link. **There is no camera
 and no alignment jig** — the chip integrates its own emitter and detector
 arrays and is read electrically (ODMR dip = reduced photocurrent at resonance).
-The RTL ([`fpga/rtl/`](fpga/rtl), 9 modules + a self-checking
+The RTL ([`fpga/rtl/`](fpga/rtl), 10 modules + a self-checking
 [testbench](fpga/sim/tb_top_level.v)) is **parse-verified with pyverilog,
 functionally simulated with iverilog, and synthesised with yosys
 `synth_xilinx` (xc7)** — the testbench drives
-`DRIVE_EMITTER 3 4 50` (asserts emitter rows/cols + `OK` reply) and
+`DRIVE_EMITTER 3 4 50` (asserts emitter rows/cols + `OK` reply),
 `READ_DETECTORS` (asserts the full 64-electrode stream `1000 1040 … 3520\n`,
-320 bytes, 10/10 checks pass). The yosys synthesis maps the design to the
-Series-7 cell library and confirms it fits the XC7A35T-1CSG324C with ~90 % of
-the part free (≈2063 LUTs / 9.9 %, 1016 FFs / 2.4 %, 8 DSP48E1 / 8.9 %, 0
+320 bytes) and `READ_RNG` (harvests von-Neumann-debiased dark-channel
+entropy with the `<raw>/<kept>` audit stats, 12/12 checks pass). The yosys
+synthesis (`synth_xilinx -family xc7 -abc9`) maps the design to the
+Series-7 cell library and confirms it fits the XC7A35T-1CSG324C with ~80 % of
+the part free (≈4038 LUTs / 19.4 %, 3926 FFs / 9.4 %, 7 DSP48E1 / 7.8 %, 0
 inferred latches, 0 blackboxes). All three checks run in CI. (A first iverilog
 run caught two real handshake bugs pyverilog could not — an ADC-read busy race
 and a missing consumer-ack — now fixed.) Pin assignments live in
@@ -337,10 +339,13 @@ failed test/parse/sim run blocks both deploys). It then:
   decoupling, the 6-layer two-board PCB stackup, critical-net trace geometry,
   CNC G-code files, the KiCad project, and a references list (ADF4351 /
   XC7A35T / AD7616 / TLV9004 / NV readout).
-- [`fpga/rtl/`](fpga/rtl) — 9 Verilog modules: `top_level`, `command_parser`,
-  `uart_rx`/`uart_tx`, `spi_master` (ADF4351), `adf4351_ctrl`, `emitter_array`
-  (8×8 CQD crossbar), `tlc5947_ctrl` (3× TLC5947 constant-current emitter
-  driver), `adc_reader` (AD7616 16-bit ADC, 9-wire SPI + 1 kHz lock-in).
+- [`fpga/rtl/`](fpga/rtl) — 10 Verilog modules: `top_level`, `command_parser`
+  (text protocol incl. the `READ_RNG` entropy verb), `uart_rx`/`uart_tx`,
+  `spi_master` (ADF4351), `adf4351_ctrl`, `emitter_array` (8×8 CQD
+  crossbar), `tlc5947_ctrl` (3× TLC5947 constant-current emitter driver),
+  `adc_reader` (AD7616 16-bit ADC, 9-wire SPI + 1 kHz lock-in +
+  dark-channel QRNG tap), `qrng_entropy` (von-Neumann extractor,
+  HARDWARE_DESIGN §15E).
 - [`fpga/constraints.xdc`](fpga/constraints.xdc) — Artix-7 CSG324 pin
   assignments and timing constraints (100 MHz TCXO, TLC5947 emitter + CQD
   crossbar, AD7616 detector SPI, ADF4351 SPI; no camera domain).

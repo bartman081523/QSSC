@@ -8,15 +8,21 @@ material:
   sanity gate,
 * ``SimulatedFPGA`` ``READ_RNG`` — the device-side harvest (must vary across
   instances unless a seed is pinned),
+* ``api.main`` ``/api/fpga/qrng`` — the hardware-path endpoint, which must
+  parse both the RTL's 3-token reply (issue #47) and the simulator's
+  4-token reply, and gate the extracted block before deriving keys,
 * ``api.runner.run_circuit`` ``qrand`` — the endpoint logic that turns a
   measured bitstream into an Ed25519 keypair.
 """
 import numpy as np
+from fastapi.testclient import TestClient
 
 from qssc import SimulatedFPGA
 from qssc.crypto import (
     bits_to_bytes, bytes_to_bits, entropy_health, von_neumann_extract,
 )
+from api import main as main_mod
+from api.main import app
 from api.runner import run_circuit
 
 
@@ -94,6 +100,72 @@ def test_fpga_read_rng_seed_reproducible():
 def test_fpga_read_rng_bounds():
     assert SimulatedFPGA("NV", seed=1).send_command("READ_RNG 0") == "ERR"
     assert SimulatedFPGA("NV", seed=1).send_command("READ_RNG 4097") == "ERR"
+
+
+# -- /api/fpga/qrng endpoint (hardware path) ----------------------------------
+
+class _StubDevice:
+    """Stand-in for SimulatedFPGA / FPGAConnection with a canned reply."""
+
+    def __init__(self, reply: str):
+        self.reply = reply
+
+    def send_command(self, cmd: str) -> str:
+        return self.reply
+
+
+def _client():
+    return TestClient(app)
+
+
+def test_qrng_endpoint_accepts_rtl_3token_reply(monkeypatch):
+    """The RTL replies "<hex> <raw_bits> <kept>" -- no rate token (issue #47).
+    The endpoint must accept it and derive extract_rate = kept/raw itself."""
+    rng = np.random.default_rng(7)
+    entropy = rng.integers(0, 256, size=32, dtype=np.uint8).tobytes()
+    monkeypatch.setattr(
+        main_mod, "_fpga",
+        lambda: _StubDevice(f"{entropy.hex()} 128 32"))
+    with _client() as c:
+        r = c.get("/api/fpga/qrng")
+    assert r.status_code == 200
+    j = r.json()
+    assert j["source"] == "hardware-adc-noise"
+    assert j["entropy_hex"] == entropy.hex()
+    assert j["extraction"] == {"raw_bits": 128, "kept": 32,
+                               "extract_rate": 0.25}
+    assert j["health"]["passed"] is True
+    assert "public_key_pem" in j
+
+
+def test_qrng_endpoint_accepts_simulator_4token_reply(monkeypatch):
+    """The software simulator appends "<extract_rate>" as a 4th token; that
+    format must keep working (backward compatibility)."""
+    rng = np.random.default_rng(8)
+    entropy = rng.integers(0, 256, size=32, dtype=np.uint8).tobytes()
+    monkeypatch.setattr(
+        main_mod, "_fpga",
+        lambda: _StubDevice(f"{entropy.hex()} 128 32 0.25"))
+    with _client() as c:
+        r = c.get("/api/fpga/qrng")
+    assert r.status_code == 200
+    assert r.json()["extraction"] == {"raw_bits": 128, "kept": 32,
+                                      "extract_rate": 0.25}
+
+
+def test_qrng_endpoint_gates_degenerate_entropy(monkeypatch):
+    """A degenerate extracted block (issue #46) must not become key material
+    on the hardware path either -- the endpoint refuses with 502."""
+    monkeypatch.setattr(
+        main_mod, "_fpga",
+        lambda: _StubDevice("55" * 32 + " 128 32"))   # alternating bits
+    with _client() as c:
+        r = c.get("/api/fpga/qrng")
+    assert r.status_code == 502
+    detail = r.json()["detail"]
+    assert detail["error"].startswith("FPGA QRNG entropy failed the health")
+    assert detail["health"]["passed"] is False
+    assert "private_key_pem" not in r.json()
 
 
 # -- qrand endpoint logic ----------------------------------------------------

@@ -12,7 +12,10 @@
 // behavioural AD7616 model: on each CONVST it asserts BUSY briefly, and when a
 // chip CS is low it shifts a fixed 32-bit word (VA=1234, VB=1234) out on the
 // shared SDOA (adc_miso), MSB first, on SCLK falling edges. adc_reader samples
-// on SCLK rising edges -> every channel reads back 1234.
+// on SCLK rising edges -> every channel reads back 1234. The QRNG entropy
+// site (chip0/VB/pair0, adc_reader RNG_SITE=8) is the one exception: its VB
+// sample varies per scan (LSB pattern 0,1,1,0) so the READ_RNG tests drive
+// the real von-Neumann extraction chain end to end.
 //
 //   1. DRIVE_EMITTER <index> <ms>  -> TLC5947 gs[index]=4095 + em_blank low, OK\n
 //   2. DRIVE_EMITTER 64 <ms>       -> out-of-range index, ERR\n
@@ -24,6 +27,16 @@
 //   8. APPLY_PULSE freq=0         -> ERR\n
 //   9. SET_EMITTER / DRIVE_PATTERN -> parallel: arm 3 emitters, fire in parallel
 //  10. CALIBRATE                  -> OK\n (64-pixel pump/read_all sweep)
+//  11. READ_RNG 4                 -> "55555555|aaaaaaaa 64 32\n": the QRNG
+//                                    taps the dark-channel site (chip0/VB/
+//                                    pair0); the bench varies that site's VB
+//                                    sample per scan (LSB pattern 0,1,1,0 ->
+//                                    every von-Neumann pair is kept -> 32
+//                                    kept bits from 64 raw samples). The
+//                                    extractor flush lands in one of two
+//                                    pair phases -> the alternating word is
+//                                    0x55555555 or 0xAAAAAAAA.
+//  12. READ_RNG 0                 -> ERR\n (bounds check)
 // Emitters are 64 parallel CQD channels driven by 3x TLC5947 over 4-wire SPI
 // (em_sclk/sin/xlat/blank) -- no 64-line emitter_en bus anymore.
 //============================================================================
@@ -36,7 +49,8 @@ module tb_top_level;
     localparam integer   W_GENERIC    = 50000;      // command dispatch + reply
     localparam integer   W_ADC_SCAN   = 60000;      // one full 64-ch AD7616 scan
     localparam integer   W_CAL        = 900000;    // 64-pixel calibrate (each w/ TLC load + ADC sweep)
-    localparam integer   W_SAFE       = 1500000;    // safety timeout
+    localparam integer   W_RNG        = 1600000;   // READ_RNG 4: 64 scan periods (~576k) + reply
+    localparam integer   W_SAFE       = 3500000;   // safety timeout
 `else
     localparam integer   CLK_PERIOD   = 10;
     localparam integer   CLKS_PER_BIT = 868;        // 100 MHz / 115200
@@ -45,6 +59,7 @@ module tb_top_level;
     localparam integer   W_GENERIC    = 400000;
     localparam integer   W_ADC_SCAN   = 400000;     // full AD7616 scan at 25 MHz SCLK
     localparam integer   W_CAL        = 120000000;  // ~64 ms + margin @ real clk
+    localparam integer   W_RNG        = 6000000;    // READ_RNG 4: 64 x ~92 us scan + reply
     localparam integer   W_SAFE       = 220000000;  // 220 ms safety net
 `endif
 
@@ -123,14 +138,51 @@ module tb_top_level;
     // Behavioural AD7616 model (4 chips share miso/busy; per-chip CS)
     //========================================================================
     // Every read returns a fixed 32-bit word: VA = ADC_VAL, VB = ADC_VAL, so
-    // every channel's 16-bit sample = ADC_VAL. The model shifts MSB-first on
-    // SCLK falling edges; adc_reader samples on SCLK rising edges.
+    // every channel's 16-bit sample = ADC_VAL -- EXCEPT the QRNG entropy site
+    // (adc_reader RNG_SITE = 8: chip0 / VB bank / pair0, a dark detector
+    // input). That site's VB half varies per full scan so the READ_RNG test
+    // exercises the real qrng_entropy chain: the VB LSB follows the period-4
+    // pattern 0,1,1,0 (values 1234,1235,1235,1236), which pairs as
+    // (0,1),(1,0),(0,1),(1,0)... -- EVERY von-Neumann pair is kept, and the
+    // extractor output is phase-invariant at 0,1,0,1... So 64 raw samples
+    // yield exactly 32 kept bits (kept = words*32 = "32") and one 32-bit word
+    // 0x55555555, no matter where the READ_RNG lands in the scan cycle.
+    // The model shifts MSB-first on SCLK falling edges; adc_reader samples on
+    // SCLK rising edges.
     localparam [15:0] ADC_VAL  = 16'd1234;          // recognisable sample value
-    localparam [31:0] ADC_WORD = {ADC_VAL, ADC_VAL};
 
     reg [31:0] adc_sr;           // shift register driving adc_miso
     reg [6:0]  adc_bidx;         // bits shifted in the current CS-low session
     wire       any_cs_low = ~(&adc_cs);
+
+    // CONVST counter: each CONVST pulse serves one sequencer pair (0..7) on
+    // all 4 chips. Bits [2:0]-1 = the pair of the current conversion, and the
+    // scan phase (bits [4:3], period 4) drives the RNG site's LSB pattern.
+    reg [31:0] convst_cnt = 32'd0;
+    always @(posedge adc_convst) convst_cnt <= convst_cnt + 32'd1;
+
+    // which chip's CS is currently asserted (active low)
+    wire [1:0] adc_chip_sel = (!adc_cs[0]) ? 2'd0 :
+                              (!adc_cs[1]) ? 2'd1 :
+                              (!adc_cs[2]) ? 2'd2 : 2'd3;
+    wire [2:0] adc_pair     = convst_cnt[2:0] - 3'd1;  // mod-8 wrap
+    wire [1:0] scan_ph      = convst_cnt[4:3];
+
+    function [15:0] rng_val;
+        input [1:0] ph;
+        begin
+            case (ph)
+                2'd0:    rng_val = 16'd1234;   // LSB 0
+                2'd1:    rng_val = 16'd1235;   // LSB 1
+                2'd2:    rng_val = 16'd1235;   // LSB 1
+                default: rng_val = 16'd1236;   // LSB 0
+            endcase
+        end
+    endfunction
+
+    // chip0/pair0 is the QRNG site: vary its VB half per scan phase.
+    wire [15:0] vb_load = ((adc_chip_sel == 2'd0) && (adc_pair == 3'd0))
+                        ? rng_val(scan_ph) : ADC_VAL;
 
     // adc_miso follows the MSB of the shift register.
     always @(*) adc_miso = adc_sr[31];
@@ -139,7 +191,7 @@ module tb_top_level;
     // edge, then shift left so the next bit reaches the MSB.
     always @(negedge adc_sclk) begin
         if (any_cs_low) begin
-            if (adc_bidx == 7'd0)  adc_sr <= ADC_WORD;
+            if (adc_bidx == 7'd0)  adc_sr <= {ADC_VAL, vb_load};
             else                   adc_sr <= {adc_sr[30:0], 1'b0};
             adc_bidx <= adc_bidx + 7'd1;
         end
@@ -581,6 +633,72 @@ module tb_top_level;
         end else begin
             err_count = err_count + 1;
             $display("TB: FAIL CALIBRATE reply (got %0d bytes, first=0x%02h)",
+                     rx_log_cnt, (rx_log_cnt>0 ? rx_log[0] : 8'h00));
+        end
+
+        // ---- 11) READ_RNG 4 -> "55555555 <raw> 32\n" ---------------------
+        // The QRNG chain: adc_reader taps the dark-channel site (chip0/VB/
+        // pair0) per full scan; qrng_entropy von-Neumann-debiases the LSB
+        // stream; the parser streams the word as lowercase hex. The bench's
+        // site-8 LSB pattern 0,1,1,0 keeps EVERY pair, so 64 raw samples
+        // yield 32 kept bits (one word) = 0x55555555, raw = 63..64 (one
+        // pending half-pair may straddle the command boundary) and the reply
+        // is phase-invariant. Reply length is 14..16 depending on the raw
+        // digit count, so the check is length-flexible.
+        rx_log_cnt = 0;
+        cmd_bytes[0]="R";  cmd_bytes[1]="E";  cmd_bytes[2]="A";  cmd_bytes[3]="D";
+        cmd_bytes[4]="_";  cmd_bytes[5]="R";  cmd_bytes[6]="N";  cmd_bytes[7]="G";
+        cmd_bytes[8]=" ";  cmd_bytes[9]="4";  cmd_bytes[10]=8'h0A;
+        $display("TB: sending READ_RNG 4 (expect 55555555|aaaaaaaa <raw> 32)");
+        for (c=0;c<11;c=c+1) uart_send_byte(cmd_bytes[c]);
+        // minimum reply: 8 hex + ' ' + 1 raw digit + ' ' + "32" + '\n' = 14
+        wait_for_bytes(14, W_RNG);
+        repeat(W_GENERIC) @(posedge clk_100mhz);   // let the tail bytes land
+        $display("TB: READ_RNG captured %0d bytes", rx_log_cnt);
+        // hex chars must each be '5' or 'a': the bench pattern (LSB
+        // 0,1,1,0 per scan) keeps EVERY von-Neumann pair, and the phase the
+        // extractor flush lands in picks the alternation start -> word is
+        // 0x55555555 (pair starts on 0) or 0xAAAAAAAA (pair starts on 1).
+        if (rx_log_cnt >= 14 && rx_log_cnt <= 16 &&
+            (rx_log[0] === 8'h35 || rx_log[0] === 8'h61) &&
+            (rx_log[1] === 8'h35 || rx_log[1] === 8'h61) &&
+            (rx_log[2] === 8'h35 || rx_log[2] === 8'h61) &&
+            (rx_log[3] === 8'h35 || rx_log[3] === 8'h61) &&
+            (rx_log[4] === 8'h35 || rx_log[4] === 8'h61) &&
+            (rx_log[5] === 8'h35 || rx_log[5] === 8'h61) &&
+            (rx_log[6] === 8'h35 || rx_log[6] === 8'h61) &&
+            (rx_log[7] === 8'h35 || rx_log[7] === 8'h61) &&
+            rx_log[8] === 8'h20 &&
+            rx_log[rx_log_cnt-4] === 8'h20 &&
+            rx_log[rx_log_cnt-3] === 8'h33 &&      // '3'
+            rx_log[rx_log_cnt-2] === 8'h32 &&      // '2'
+            rx_log[rx_log_cnt-1] === 8'h0A) begin
+            ok_count = ok_count + 1;
+            $display("TB: READ_RNG entropy reply = (55555555|aaaaaaaa) <raw> 32, %0d bytes  (PASS)",
+                     rx_log_cnt);
+        end else begin
+            err_count = err_count + 1;
+            $display("TB: FAIL READ_RNG reply (got %0d bytes, first=0x%02h)",
+                     rx_log_cnt, (rx_log_cnt>0 ? rx_log[0] : 8'h00));
+            for (i=0; i<rx_log_cnt; i=i+1)
+                $display("TB:   byte[%0d] = 0x%02h '%c'", i, rx_log[i], rx_log[i]);
+        end
+
+        // ---- 12) READ_RNG 0 -> ERR (bounds) ------------------------------
+        rx_log_cnt = 0;
+        cmd_bytes[0]="R";  cmd_bytes[1]="E";  cmd_bytes[2]="A";  cmd_bytes[3]="D";
+        cmd_bytes[4]="_";  cmd_bytes[5]="R";  cmd_bytes[6]="N";  cmd_bytes[7]="G";
+        cmd_bytes[8]=" ";  cmd_bytes[9]="0";  cmd_bytes[10]=8'h0A;
+        $display("TB: sending READ_RNG 0 (expect ERR)");
+        for (c=0;c<11;c=c+1) uart_send_byte(cmd_bytes[c]);
+        wait_for_bytes(4, W_GENERIC);              // ERR\n
+        if (rx_log_cnt >= 4 &&
+            rx_log[0] === 8'h45 && rx_log[1] === 8'h52 &&
+            rx_log[2] === 8'h52 && rx_log[3] === 8'h0A) begin
+            ok_count = ok_count + 1;  $display("TB: READ_RNG 0 = ERR\\n  (PASS)");
+        end else begin
+            err_count = err_count + 1;
+            $display("TB: FAIL READ_RNG bounds ERR (got %0d bytes, first=0x%02h)",
                      rx_log_cnt, (rx_log_cnt>0 ? rx_log[0] : 8'h00));
         end
 

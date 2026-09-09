@@ -39,7 +39,12 @@
 //============================================================================
 module adc_reader #(
     parameter N_DET = 64,
-    parameter CLK_HZ = 100_000_000
+    parameter CLK_HZ = 100_000_000,
+    // sample_ram index that feeds the QRNG entropy tap (issue #47). The 6-bit
+    // index encodes {chip[1:0], vb_bank, pair[2:0]}: 0..7 = chip0 VA pair0..7,
+    // 8..15 = chip0 VB pair0..7, 16.. = chip1, etc. Default 8 = chip0 / bank B
+    // / pair0 -- a dark (unpumped) detector input on real hardware.
+    parameter RNG_SITE = 6'd8
 ) (
     input             clk,
     input             reset,
@@ -66,7 +71,13 @@ module adc_reader #(
     output reg        adc_resetn,     // shared reset (active low)
 
     // lock-in modulation reference (1 kHz square wave)
-    output reg        mod_sync
+    output reg        mod_sync,
+
+    // QRNG entropy tap (issue #47): one-cycle strobe per fresh sample of the
+    // RNG_SITE channel (a dark detector input) + its 16-bit value. Consumed
+    // by qrng_entropy (wired in top_level) for the READ_RNG verb.
+    output wire        rng_sample_valid,
+    output wire [15:0] rng_sample_data
 );
     localparam [5:0] N6 = N_DET - 1;          // 63
 
@@ -293,6 +304,25 @@ module adc_reader #(
             endcase
         end
     end
+
+    // ---- QRNG entropy tap (issue #47) --------------------------------------
+    // The background scan FSM stores VA/VB per chip+pair in SM_STORE -- both
+    // halves in the SAME cycle. The sample_ram index encodes
+    // {chip[1:0], vb_bank, pair[2:0]} -> bit [5:4] = chip, bit [3] = vb_bank,
+    // bits [2:0] = pair, so the tap compares chip/pair against their own bit
+    // fields (NOT against RNG_SITE[4:0] -- that slice mixes the vb_bank bit
+    // into the compare and would never match for bank-B sites) and selects
+    // the half by RNG_SITE[3]. During the single SM_STORE cycle `shift` still
+    // holds the full 32-bit VA/VB frame, so the strobe below is a clean
+    // one-cycle-per-sample handshake into qrng_entropy. The tap fires once
+    // per full scan (8 CONVSTs) -> ~10 kS/s at the real 100 MHz clock.
+    wire [1:0] rng_site_chip = RNG_SITE[5:4];
+    wire       rng_site_is_va = ~RNG_SITE[3];
+    wire [2:0] rng_site_pair = RNG_SITE[2:0];
+    wire       rng_site_match = (chip == rng_site_chip) &&
+                                (pair == rng_site_pair);
+    assign rng_sample_valid = (sm_state == SM_STORE) && rng_site_match;
+    assign rng_sample_data  = rng_site_is_va ? shift[31:16] : shift[15:0];
 
     // ---- host read FSM: snapshot sample_ram on read_one / read_all --------
     // Identical handshake to photon_counter_array (code_valid held until ack),

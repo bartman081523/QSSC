@@ -40,6 +40,9 @@ cd "$ROOT"
     tail -40 "$LOG" >&2
     exit 1
 }
+# abc9 (pinned in synth_yosys.ys) drops an `abc.history` command log into the
+# working directory — a pure byproduct, keep the tree clean.
+rm -f "$ROOT/abc.history"
 
 # --- build the human report --------------------------------------------------
 # make_report.py exits non-zero if it sees hard problems (blackboxes / incomplete);

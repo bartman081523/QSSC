@@ -17,6 +17,7 @@ read_verilog fpga/rtl/spi_master.v
 read_verilog fpga/rtl/tlc5947_ctrl.v
 read_verilog fpga/rtl/emitter_array.v
 read_verilog fpga/rtl/adc_reader.v
+read_verilog fpga/rtl/qrng_entropy.v
 read_verilog fpga/rtl/adf4351_ctrl.v
 read_verilog fpga/rtl/command_parser.v
 read_verilog fpga/rtl/top_level.v
@@ -24,16 +25,24 @@ read_verilog fpga/rtl/top_level.v
 # --- hierarchy + selection --------------------------------------------------
 hierarchy -check -top top_level
 
-# Quick structural checks BEFORE synthesis: report any latches the front-end
-# inferred (combinational always @* blocks that hold state). synth_xilinx
-# runs `proc` internally too, but an explicit -latches warn surfaces them in
-# the log up front.
-proc -latches warn
+# Quick structural checks BEFORE synthesis: fail hard if any combinational
+# always @* block inferred a latch. `proc` runs the proc_* passes (incl.
+# proc_dlatch) so latch cells exist here as $_DLATCH_*; the assert-none below
+# is a hard gate (stronger than the old `proc -latches warn`, which newer
+# yosys versions no longer accept). synth_xilinx runs proc internally too.
+proc
+select -assert-none t:$_DLATCH_*
 
 # --- Xilinx-flavour synthesis (7-series LUT/FF/CARRY/BRAM/DSP mapping) ------
 # -run <from>:<to> lets us stop before techmapping if we want, but we want the
 # full flow through to a Vivado-compatible cell library.
-synth_xilinx -top top_level -family xc7 -edif fpga/synth/qssc_top.edif
+# -abc9 is pinned explicitly: recent oss-cad-suite builds enable it by default
+# while other yosys builds (e.g. distro packages) do not. Without the flag the
+# same RTL maps to ~4x more LUT/CARRY4 (INV/MUXF7 left unfolded), so resource
+# numbers would not be comparable between toolchains. Verified: 780fae5-era
+# design synthesised with and without the flag reproduces the committed
+# report (822 CARRY4 / 2134 FDRE) only with -abc9.
+synth_xilinx -top top_level -family xc7 -abc9 -edif fpga/synth/qssc_top.edif
 
 # --- reports ----------------------------------------------------------------
 # Cell counts in the Xilinx tech-mapped netlist (LUT1..LUT6, FDRE/FDCE,

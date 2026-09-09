@@ -1545,6 +1545,117 @@ thermal conductor *by design* → J12) is nowhere modelled.
   re-spec the TEC or document the steady-state ΔT at the operating point.
 - **Gate:** before TEC / cold-plate ordering (§1B).
 
+## 15E. On-board QRNG physics — the dark-channel LSB entropy source (issues #46/#47)
+
+The board carries a **hardware true-random-number generator** built entirely
+from the existing detector chain: `adc_reader` taps one fixed dark detector
+channel (`RNG_SITE`, default chip0 / bank B / pair0) out of its free-running
+background scan, `qrng_entropy` von-Neumann-debiases the LSB stream, and
+`command_parser` serves the debiased words to the host via the `READ_RNG`
+verb. The host API (`/api/fpga/qrng`) derives Ed25519 key material from it
+after an entropy sanity gate. This section states *what the entropy actually
+is* — and what it is not — with the same physics rigor as §15C.
+
+> **Honest sourcing.** The entropy is **classical analog noise**:
+> Johnson (thermal) noise of the TIA feedback resistor plus ADC
+> quantization/input dither. Thermal noise is the standard physical TRNG
+> source (fluctuation–dissipation: a resistor at temperature T is a noise
+> source with √(4kTR) bandwidth-limited), but this board does **not** measure
+> vacuum fluctuations, and no quantum-origin randomness claim is made here.
+> What makes it a *proper* QRNG is that the bits come from a measured
+> physical noise process on real silicon — not from a software PRNG, not
+> from the simulated Qiskit `qrand` Hadamard coin flip, and not from a
+> counter reading.
+
+### E1. Where the entropy lives: a dark channel's LSBs
+
+A dark (unpumped) detector channel carries **no photocurrent**
+(`I_ph ≈ 0`), so there is **no shot noise** — shot noise is
+signal-proportional (`√(2qI·BW)`) and dominates Johnson noise only above
+`I > 2kT/(q·R_f) ≈ 52 nA` (§15C1 numbers). What remains at the ADC input is
+the noise floor of the front end itself:
+
+| quantity | formula | value |
+|---|---|---|
+| LSB size (±5 V range, 16-bit) | `Δ = 10 V / 2^16` | ≈ **153 µV** |
+| Rf Johnson noise at the TIA output | `√(4kT·R_f·BW)`, BW = 159 kHz | ≈ **51 µV RMS** (§15C1) |
+| ADC quantization noise | `Δ/√12` | ≈ **44 µV RMS** |
+| total noise floor (lower bound) | `√(51² + 44²)` | ≈ **67 µV RMS ≈ 0.44 LSB** (the AD7616's input-referred noise adds further dither on top) |
+
+The dark channel's DC level (DET_REF 1.65 V → code ≈ 43581 in the ±5 V
+range) therefore sits at a fixed code with a ≥ 0.44-LSB-wide noise
+distribution on top. **The LSB of each sample is a noise-driven coin
+flip**: whether the code lands on `n` or `n+1` is decided by the thermal
+noise sample. Higher bits are (near-)deterministic — the DC level — which is
+exactly why the tap feeds only the LSB into the extractor.
+
+### E2. Why successive samples are independent
+
+The TIA feedback bandwidth is 159 kHz (§15C1) → noise correlation time
+`τ ≈ RC = 1 µs`. The background scan taps the RNG site **once per full
+scan**: 8 CONVSTs × 4 chips × (≈1 µs AD7616 conversion + 2.56 µs SPI
+readout at SCLK = 12.5 MHz + overhead) ≈ **93 µs** — so successive
+RNG-site samples are **~90 τ apart**. The LSB stream is therefore
+independent sample-to-sample (the precondition the von-Neumann extractor
+needs), at a raw rate of **≈ 10.8 kS/s**.
+
+### E3. Yield: where the DC level sits inside a code bin
+
+The per-sample flip behavior depends on `d` — the distance from the dark DC
+level to the nearest code boundary, effectively uniform in `[0, Δ]` per
+channel. With per-sample noise `σ ≈ 0.44 LSB`:
+
+| quantity | formula | range |
+|---|---|---|
+| LSB ones-fraction | `p1 = Q(d/σ)` (or `1 − Q`) | 0.5 (d → 0) down to ~0.011 (d = Δ) |
+| VN yield per sample | `p1·(1 − p1)` | **~1 % … 25 %** of raw samples |
+| debiased throughput | `yield × 10.8 kS/s` | **≈ 0.1–2.7 kb/s ≈ 15–340 B/s** |
+| 256-byte `READ_RNG` at full yield | `2048 bits / 0.25 per sample / 10.8 kS/s` | ≈ **0.8 s** |
+
+The parser guards starvation with a 2^28-cycle (≈ 2.7 s) timeout
+(`RNG_TIMEOUT_CYCLES`): a well-placed site answers in ≲ 1 s even for the
+256-byte clamp; a starved site (DC parked far inside a code bin) answers
+**ERR** instead of returning entropy with unknown provenance. If the default
+site turns out starved on the first board, `RNG_SITE` is a parameter — route
+the tap to a better-sited channel.
+
+### E4. Debiasing, audit stats and the health gate
+
+1. **Von-Neumann extraction on-FPGA** (`qrng_entropy.v`): successive LSBs
+   are paired; `01 → 0`, `10 → 1`, `00/11` discarded (the *first* sample's
+   bit is the output — bit-exact with the Python mirror
+   `qssc.crypto.von_neumann_extract`). This removes first-order bias for
+   *independent* bits; it cannot fix correlation.
+2. **Audit stats in the reply** (`READ_RNG` → `"<hex> <raw> <kept>\n"`):
+   `<raw>` is the number of samples consumed since the request was
+   dispatched (the parser pulses `rng_flush` at dispatch, so the delivered
+   word is built *only* from post-flush samples), `<kept>` is
+   `words × 32`. Because the extractor keeps only mixed pairs,
+   **kept ≤ raw/2 is checkable from the reply itself** — a reply with
+   `kept > raw/2` would prove a bug.
+3. **Health gate** (issue #46): the extracted block must pass
+   `qssc.crypto.entropy_health` (monobit frequency, lag-1 transitions,
+   min-entropy estimate) before it becomes key material — the simulator is
+   gated in `SimulatedFPGA._harvest_entropy`, the hardware path in the
+   `/api/fpga/qrng` endpoint (HTTP 502 on failure). This is a *sanity*
+   guard against degenerate/correlated streams; it is **not** a NIST
+   SP 800-90B health test and cannot certify physical randomness.
+
+### E5. Bring-up characterization — OPEN
+
+- **Verify the RNG_SITE statistics on the first working board**: LSB
+  ones-fraction, per-sample flip rate and lag-1 correlation over ≥ 10^6
+  samples (the host-side `entropy_health` output is the quick check; a
+  fuller characterization feeds the yield table above with measured `p1`).
+- **Keep the RNG site dark during harvesting**: the site's emitter pixel
+  must not be driven (`SET_EMITTER … 0` / excluded from `DRIVE_PATTERN`, and
+  not part of the 1 kHz mod_sync pump pattern) — a pumped channel adds a
+  deterministic PL signal plus shot noise, and its LSBs stop being a noise
+  measurement (the health gate catches gross cases, but the design intent
+  is an unpumped site).
+- **Confirm the end-to-end yield** (kept/raw from real `READ_RNG` replies)
+  against the E3 table; if the default site is starved, re-route `RNG_SITE`.
+
 ---
 
 ## 16. References
@@ -1565,6 +1676,10 @@ thermal conductor *by design* → J12) is nowhere modelled.
 - Würth 61302011121 (BTB host, 2×10 SMT pin header) + 61002021121 (BTB daughter,
   2×10 THT socket), 2.54 mm — the J12 board-to-board connector carrying the
   9-wire SPI + GND/+3V3/+5V.
+- J. von Neumann, "Various techniques used in connection with random digits,"
+  NIST Applied Mathematics Series 12 (1951) — the pairing extractor
+  (`01 → 0`, `10 → 1`, equals discarded) implemented by `qrng_entropy.v` /
+  `qssc.crypto.von_neumann_extract` (§15E).
 - TLC5947 24-channel 12-bit PWM constant-current LED driver data sheet, Texas
   Instruments (SBVS114B) — 64-channel CQD emitter cathode sink, 3× daisy-chained:
   <https://www.ti.com/lit/ds/symlink/tlc5947.pdf>
@@ -1614,11 +1729,34 @@ zero inferred latches + zero blackboxes + "fits XC7A35T").
 > collapsed to 4 wires). The CSG324 package (~210 user IO) fits this with wide
 > margin; the old CPG236 (~125) was bumped for the 64-detector parallel inputs,
 > which remain the dominant IO load.
-> Re-run `fpga/synth/run_synth.sh` for the post-pivot resource numbers (the
-> table below is the pre-pivot baseline; the 64-wide counter array adds LUTs
-> for the counters but still fits the XC7A35T-1CSG324C with large margin).
+> Re-run `fpga/synth/run_synth.sh` for the current resource numbers (the
+> pre-pivot table below is a historical baseline, kept for provenance).
 
-**Pre-pivot verified result (2026-08-26, yosys 0.68+130, top `top_level`):**
+**Post-pivot verified result (2026-09-08, yosys 0.66 `synth_xilinx -family
+xc7 -abc9`, top `top_level`, includes the `qrng_entropy` wiring of issues
+#46/#47):**
+
+| Resource        |   Used | Available (XC7A35T-1CSG324C) | Utilisation |
+|-----------------|-------:|-----------------------------:|------------:|
+| LUT (6-input)   |  4 038 |                       20 800 |      19.4 % |
+| Flip-flop       |  3 926 |                       41 600 |       9.4 % |
+| CARRY4          |    634 |                        5 200 |      12.2 % |
+| Block RAM 36Kb  |      0 |                           50 |       0.0 % |
+| DSP48E1         |      7 |                           90 |       7.8 % |
+| I/O buffer      |     24 |                          250 |       9.6 % |
+| Global clock BUFG |    1 |                           32 |       3.1 % |
+
+vs. the unmodified main design (same flow): +373 LUT, +207 FF, +56 CARRY4,
++659 cells (+8.0 %) for the dark-channel QRNG tap, the von-Neumann extractor
+and the `READ_RNG` reply path; no DSP/BRAM cost. The `-abc9` flag is now
+pinned in `synth_yosys.ys`: recent oss-cad-suite builds enable it by default
+while other yosys builds do not, and without it the same RTL maps to ~4x
+more LUT/CARRY4 (INV/MUXF7 left unfolded), which would make the numbers
+tool-relative. The parallel design still fits the smallest Artix-7 35T with
+a large margin; the gate remains "fits XC7A35T".
+
+**Pre-pivot baseline (2026-08-26, yosys 0.68+130, MCP4725/comparator-era
+design, kept for provenance):**
 
 | Resource        |   Used | Available (XC7A35T-1CSG324C) | Utilisation |
 |-----------------|-------:|-----------------------------:|------------:|
@@ -1629,12 +1767,6 @@ zero inferred latches + zero blackboxes + "fits XC7A35T").
 | DSP48E1         |      8 |                           90 |       8.9 % |
 | I/O buffer      |     33 |                          250 |      13.2 % |
 | Global clock BUFG |    1 |                           32 |       3.1 % |
-
-The `adc_reader` SPI master + the 64-wide × 16-bit sample register add ≈1024 FF
-+ the SPI shift/state logic — still ≪ the 41 600 FF / 20 800 LUT budget, so the
-parallel design fits the smallest Artix-7 35T with a large margin. (Re-run
-`run_synth.sh` for the exact post-pivot numbers; the gate remains "fits
-XC7A35T".)
 
 **Logic-quality gates — all clean:**
 

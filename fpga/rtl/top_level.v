@@ -189,6 +189,8 @@ module top_level (
     wire [5:0]  det_code_idx;
     wire        det_sweep_done;
     wire        det_code_ack;
+    wire        det_rng_sample_valid;
+    wire [15:0] det_rng_sample_data;
     wire        mod_sync_int;
 
     adc_reader #(.N_DET(64), .CLK_HZ(100_000_000)) det_inst (
@@ -210,10 +212,38 @@ module top_level (
         .adc_busy    (adc_busy),
         .adc_cs      (adc_cs),
         .adc_resetn  (adc_resetn),
-        .mod_sync    (mod_sync_int)
+        .mod_sync    (mod_sync_int),
+        .rng_sample_valid (det_rng_sample_valid),
+        .rng_sample_data  (det_rng_sample_data)
     );
 
     assign mod_sync = mod_sync_int;
+
+    // ---- QRNG entropy (issue #47: wire the previously dead module in) ------
+    // adc_reader taps one fixed dark-channel site (RNG_SITE=8: chip0 / VB
+    // bank / pair0) out of its free-running background scan; qrng_entropy
+    // von-Neumann-debiases the LSB stream and hands 32-bit words to
+    // command_parser for the READ_RNG verb. harvest_en is tied high:
+    // harvesting is free-running and costs only LSB comparisons; the host
+    // gates consumption through READ_RNG.
+    wire        rng_word_valid;
+    wire [31:0] rng_word;
+    wire [15:0] rng_bits_harvested;
+    wire [15:0] rng_samples_seen;
+    wire        rng_flush;
+
+    qrng_entropy #(.W(32)) qrng_inst (
+        .clk             (clk_100mhz),
+        .rst             (reset_sync),
+        .adc_data        (det_rng_sample_data),
+        .adc_valid       (det_rng_sample_valid),
+        .harvest_en      (1'b1),
+        .flush           (rng_flush),
+        .rng_word        (rng_word),
+        .rng_valid       (rng_word_valid),
+        .bits_harvested  (rng_bits_harvested),
+        .samples_seen    (rng_samples_seen)
+    );
 
     // ---- Calibration LUT readback (write-only in this build) ---------------
     wire [5:0] lut_rd_data;
@@ -255,6 +285,10 @@ module top_level (
         .det_code_idx     (det_code_idx),
         .det_sweep_done   (det_sweep_done),
         .det_code_ack     (det_code_ack),
+        .rng_word_valid   (rng_word_valid),
+        .rng_word         (rng_word),
+        .rng_samples_seen (rng_samples_seen),
+        .rng_flush        (rng_flush),
         .lut_rd_addr      (lut_rd_addr),
         .lut_rd_data      (lut_rd_data),
         .pll_phase        (pll_phase_w),

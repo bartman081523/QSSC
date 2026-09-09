@@ -714,7 +714,9 @@ def fpga_qrng(n_bytes: int = 32, common_name: str = "QSSC-hw-qrng",
     channel, von-Neumann-debiased on-FPGA. It is distinct from the Qiskit
     ``qrand`` algorithm in the Hardware tab, which is a simulated Hadamard
     coin flip (``qc.h ; qc.measure``). Ed25519 needs a 32-byte seed, so
-    ``n_bytes`` is clamped to >= 32.
+    ``n_bytes`` is clamped to >= 32. The RTL replies ``"<hex> <raw> <kept>"``
+    (the software simulator appends a rate token); the extracted block must
+    pass the ``entropy_health`` sanity gate before it becomes key material.
     """
     if not _is_local(request):
         raise HTTPException(403, "FPGA QRNG endpoint is localhost-only.")
@@ -728,17 +730,36 @@ def fpga_qrng(n_bytes: int = 32, common_name: str = "QSSC-hw-qrng",
     parts = reply.split()
     hexstr = parts[0]
     stats = {"raw_bits": 0, "kept": 0, "extract_rate": 0.0}
-    if len(parts) >= 4:
+    # The RTL replies "<hex> <raw_bits> <kept>" (issue #47); the software
+    # simulator appends a 4th "<extract_rate>" token. Accept both -- when the
+    # rate is absent it is kept/raw_bits (raw = LSB bits consumed).
+    if len(parts) >= 3:
         try:
-            stats = {"raw_bits": int(parts[1]), "kept": int(parts[2]),
-                     "extract_rate": float(parts[3])}
+            raw_bits, kept = int(parts[1]), int(parts[2])
+            rate = (float(parts[3]) if len(parts) >= 4
+                    else (kept / raw_bits if raw_bits else 0.0))
+            stats = {"raw_bits": raw_bits, "kept": kept,
+                     "extract_rate": round(rate, 4)}
         except ValueError:
             pass
     try:
         entropy = bytes.fromhex(hexstr)
     except ValueError:
         raise HTTPException(502, "FPGA QRNG returned malformed hex")
-    from qssc.crypto import derive_keypair
+    from qssc.crypto import bytes_to_bits, derive_keypair, entropy_health
+    # Health gate (issue #46): the on-FPGA von-Neumann extractor debiases
+    # iid streams only, so a degenerate/correlated extracted stream would
+    # otherwise become an Ed25519 seed with healthy-looking per-pair stats.
+    # The simulator path is gated in SimulatedFPGA._harvest_entropy too;
+    # this closes the hardware path, where the reply comes straight off
+    # the UART.
+    health = entropy_health(bytes_to_bits(entropy))
+    if not health["passed"]:
+        raise HTTPException(502, {
+            "error": "FPGA QRNG entropy failed the health gate "
+                     "(frequency / lag-1 correlation sanity check)",
+            "health": health,
+        })
     try:
         kp = derive_keypair(entropy, common_name=common_name)
     except ValueError as exc:
@@ -748,6 +769,7 @@ def fpga_qrng(n_bytes: int = 32, common_name: str = "QSSC-hw-qrng",
         "n_bytes": n_bytes,
         "entropy_hex": entropy.hex(),
         "extraction": stats,
+        "health": health,
         **kp,
     }
 

@@ -3,8 +3,9 @@
 The RTL itself is Verilog (fpga/rtl/*.v); this test compiles and runs the
 behavioural testbench fpga/sim/tb_top_level.v under Icarus Verilog (FAST_SIM)
 and parses its self-checking output, so the firmware command protocol + the
-microwave pulse-width timing + the parallel-emitter synchrony are gated in the
-same `pytest` run as the Python layer. Skip cleanly if iverilog is absent.
+microwave pulse-width timing + the parallel-emitter synchrony + the QRNG
+entropy path are gated in the same `pytest` run as the Python layer. Skip
+cleanly if iverilog is absent.
 """
 from __future__ import annotations
 
@@ -41,7 +42,7 @@ def _run_tb() -> tuple[int, str]:
 
 
 def test_fpga_testbench_passes():
-    """All self-checks in tb_top_level.v must pass (10 command scenarios)."""
+    """All self-checks in tb_top_level.v must pass (12 command scenarios)."""
     rc, out = _run_tb()
     assert rc == 0, f"testbench exited {rc}\n{out}"
     assert "=== ALL CHECKS PASSED ===" in out, out
@@ -67,3 +68,13 @@ def test_detector_parallel_frame():
     """READ_DETECTORS streams all 64 AD7616 16-bit samples (320 ASCII bytes)."""
     _rc, out = _run_tb()
     assert "detector stream length = 320 bytes" in out, out
+
+
+def test_qrng_entropy_reply_round_trips():
+    """READ_RNG must deliver von-Neumann-debiased entropy with the audit
+    stats ("<hex> <raw> <kept>"): the word is built only from samples counted
+    after the dispatch flush, so kept <= raw/2 holds for the reply, and an
+    out-of-bounds request answers ERR (issues #46/#47)."""
+    _rc, out = _run_tb()
+    assert "READ_RNG entropy reply = " in out, out
+    assert "READ_RNG 0 = ERR" in out, out
