@@ -82,6 +82,17 @@ probes _probe3.._probe13 in _build/, all pre-entropy):
       default 1800 s timeout killed the pilot pass B just short of its
       ~3.1 ks completion.  pass B timeout is now 9600 s (3x margin).
       Grid, window and measures stay exactly as pre-registered.
+  (n) probe Y (pass-B window shortened to 10 us, Start=4.99m) ran 5.9 h
+      and was killed with no dat: its warning trace spans t = 2.2e-7 to
+      t = 3.607e-3, i.e. qucsator integrated from ~0 -- Start positions
+      the DC-OP but the integration still runs 0->Stop (refines (d)).
+      The registered pass B (Start=4.9m) therefore re-develops ~5 ms of
+      transient from the pass-A-seeded OP before its measurement window;
+      the window measures the re-reached attractor (validated: iz ratio
+      0.993-1.012 vs ngspice across all 7 configs).  Y cost 7x the
+      full-res pass B wall before the kill; do not casually perturb
+      pass-B Start.  Recorded AFTER the 7-config results (observation
+      on a scratch probe, no deck or check change).
 
 Method (per config, no ngspice-derived numbers anywhere in the deck;
 v3 after the v2 pilot over-provisioned the settle (analytic tau 10 ms vs

@@ -105,4 +105,45 @@ order), converged without extension, vp_ss 5.8100 V. Pass B (0.5 ns,
 | m1_min | 2.9989 V | 2.9992 V | clamp at 3V3−Vf confirmed (band 2.9 V) |
 | id2/id3/iclk pk | 4.66/4.72/7.54 mA | 4.71/4.74/7.90 mA | −0.4…−4.6 %, ≪ 25 mA |
 
-7-config run + comparison table land here with the results commit.
+### 7-config run — 7/7 all_pass, cross-engine agreement throughout
+
+`sim_qucs.py all` (7 configs concurrent, one qucsator each): every config
+converged in pass A (six at 12 ms; f9p09_c220p exercised the registered
+extension — gate failed at 12 ms, doubled to 24 ms, drift 0.159 mV) and
+passed all 5 checks. Full numbers in `qucs_results.json`.
+
+| config | vp_avg qucs | vp_avg ngspice | Δ | iz ratio | m1_min | all_pass |
+|--------|-------------|----------------|---|----------|--------|----------|
+| f5_c100n | 5.8487 V | 5.8509 V | −2.2 mV | 0.997 | 3.0034 V | ✔ |
+| f9p09_c100n | 5.8296 V | 5.8329 V | −3.3 mV | 0.996 | 2.9989 V | ✔ |
+| f12p5_c100n | 5.8088 V | 5.8137 V | −4.9 mV | 0.993 | 2.9944 V | ✔ |
+| f9p09_c10n | 5.8262 V | 5.8289 V | −2.6 mV | 0.997 | 2.9984 V | ✔ |
+| f9p09_c1n | 5.7829 V | 5.7843 V | −1.4 mV | 0.998 | 2.9931 V | ✔ |
+| f9p09_c470p | 5.7178 V | 5.7214 V | −3.6 mV | 0.995 | 2.9872 V | ✔ |
+| f9p09_c220p | 5.5921 V | 5.5857 V | +6.4 mV | 1.012 | 2.9814 V | ✔ |
+
+Attributed engine-level differences (all non-gated, named per the mandate):
+
+- **vp_pp ripple**: qucsator 24–148 µV vs ngspice 5.3–9.5 µV (6–13× higher,
+  both ≪ the 50 mV band). Engine-level numerical ripple, not a deck or model
+  difference — the 50 ms ngspice reference settles finer than qucsator's
+  rejected-step noise floor on the same netlist.
+- **Peak currents** id2/id3/iclk: 4.60–4.66 / 4.65–4.76 / 7.24–7.57 mA vs
+  ngspice 4.71 / 4.74 / 7.90 mA (−0.4…−8 %, band 25 mA).
+- **vz_avg tracks ngspice to ≤ 0.6 mV** on every config (e.g. 5.1243 vs
+  5.1244, 5.1035 vs 5.1029) — the monotone C17-sweep trend and the f-sweep
+  trend are reproduced exactly.
+- **Largest Δvp_avg** is the 220 pF config (+6.4 mV, band 150 mV) — the same
+  config whose pass A needed the 24 ms extension; consistent with its
+  longest-tau settle.
+
+Pass A wall spread is C17-driven (larger C17 ⇒ longer non-convergence
+transients): 3246 / 5564 / 7189 s for the 100 n configs (f5/f9.09/f12.5),
+458 / 422 / 480 / 1386 s for the 10n/1n/470p/220p legs. `all` wall ≈ 2.9 h,
+set by the slowest config.
+
+Post-results ledger note **(n)** (probe Y, recorded in `sim_qucs.py`):
+qucsator's `.TR Start` positions the DC-OP while integration still runs
+0→Stop — pass B re-develops ~5 ms of transient from the pass-A-seeded OP
+before its [4.95, 5.0] ms window; validity rests on the re-reached attractor,
+confirmed by the iz agreement above.
