@@ -57,6 +57,22 @@ Options (decide before M3/G1):
    race events ≈ f_A·f_B·t_pd ≈ 1e6/s): reaches ~10⁵–10⁶ bit/s but adds a
    part not in the BOM and one more net to audit.
 
+Cross-engine update (V1, `hardware/eco/sim/hdl/`, iverilog 13.0-1): the
+Verilog Monte-Carlo of the REAL topology (two rings → XOR → 80 MHz
+sampling synchroniser → counter) corrects the false-confidence direction
+of the numpy reference. At σ_c = 5–20 ps the numpy model sits in its
+deterministic regime (σ_n = 0.06–0.24 counts → p1 = h = 0), while the
+measured two-ring structure keeps σ_N = 809–2,757 counts (drift-modulated
+coincidence recovery) and the gate-LSB alive (p1 ≈ 0.50, h ≈ 0.89–1.0 bit
+per 10 ms gate → ~90–100 bit/s). At σ_c = 50 ps both engines agree on p1
+(0.462 vs 0.391) while σ_N still differs by ~570× (attribution column,
+not a check). All four V1 check failures are attributed (see the
+cross-engine section below); none is unexplained, no deck bug survived
+the audit, and F2's headline conclusion (S1 ≪ 100 kbit/s) stands for both
+engines. The false-confidence *risk* moves from "σ_N < 0.5 counts" to
+"phase-memory across gates beyond lag-1" — the estimator's lag-1 only,
+so long-range correlation remains a G1 measurement question.
+
 ### F3 — charge pump verified as drawn (NO CHANGE)
 
 The first pump run reported a ratchet-limited stage (VPUMP ≈ 5.0–5.2 V,
@@ -89,6 +105,62 @@ zener share 0.70, ~77 kbit/s indep raw → ~12.8 kbit/s conditioned. The
 *physics attribution* (S2 = avalanche vs thermal) is therefore a G1
 measurement (e.g. bias-current dependence), not a construction guarantee.
 
+## Cross-engine verification (V1/V2, iverilog 13.0-1, no Docker)
+
+`hardware/eco/sim/hdl/` re-materialises the S1 chain as **generated
+Icarus Verilog testbenches** (every half-period of every inverter drawn
+individually, σ_half = σ_c/√2 composing to exactly σ_c period jitter and
+the same phase-diffusion constant as the numpy model). Checks, seeds and
+bands are **pre-registered** in each driver and committed before the
+first entropy run (Anti-Sharpshooter); band changes only as new
+explicitly versioned experiments.
+
+### V1 — dual-ring XOR vs. `s1_results.json` (sim_hdl.py v2, commit 29bda47)
+
+Configs c50/c20/c10/c5/c50s, 500 gates à 10 ms, plus a σ_c = 0 baseline.
+Pre-registered checks: count-rate window, h_inf ∈ [0, 1] bit, p1 parity
+with the numpy reference (band 0.25), jitter-dominance (σ_N ≥ 2× baseline).
+
+| Config | measured σ_N | numpy σ_n | p1 (hdl/ref) | h_inf (hdl) | checks |
+|--------|--------------|-----------|--------------|-------------|--------|
+| c50 | 341.6 | 0.597 | 0.462 / 0.391 | 0.894 | PASS |
+| c20 | 808.6 | 0.239 | 0.494 / 0.037 | 0.983 | FAIL → attributed |
+| c10 | 1605.1 | 0.119 | 0.538 / 0.000 | 0.894 | FAIL → attributed |
+| c5  | 2756.5 | 0.060 | 0.500 / 0.000 | 1.000 | FAIL → attributed |
+| c50s | 41.0 (base 27.96) | 0.597 | 0.508 / 0.391 | 0.977 | FAIL → attributed |
+
+Attributions (deck-bug audit before any design claim; two deck bugs were
+found and fixed pre-entropy — ps→fs unit bug and the falsified i.i.d.
+recovery band, commits e13c757 → 29bda47):
+
+- **c20/c10/c5 p1-parity FAIL**: the numpy reference models the XOR as
+  ONE effective oscillator and has no coincidence mechanism; in its
+  deterministic regime (σ_n < 0.5 counts) it predicts p1 = h = 0. The
+  real two-ring structure random-walks the relative phase across the
+  whole gate (one walk, first-passage structure — the i.i.d. recovery
+  model measured 4.4× too small), recovers ~3.8k of the 60,606
+  coincidence pairs per gate at ALL swept σ_c (recovered fraction
+  0.062–0.064), and keeps σ_N in the 10³ range → LSB entropy alive.
+  The reference is **conservative** (underestimates entropy) at σ_c ≤ 20
+  ps; the measured signature σ_N·σ_c ≈ 1.6e4 (const) marks the
+  drift-modulated structure class.
+- **c50s jitter-dominance FAIL**: with ±25 % per-inverter spread the
+  rings are incommensurate — no systematic coincidence grid, no recovery
+  (+4.3 counts only); the σ_c = 0 baseline variance (27.96) is the
+  truncation of the long non-periodic beat, and jitter adds 1.5×, not
+  the ≥ 2× the check's premise (tiny deterministic baseline) assumed.
+  Check premise does not hold for this structure class; the config
+  stays a Grade-C spread probe.
+- **Board-level direction unchanged**: per-gate-LSB rate ~90–100 bit/s
+  (h_inf 0.89–1.0 bit/10 ms gate) — still ≪ 100 kbit/s by ~1000×, both
+  engines agree on that conclusion.
+
+No unattributed cross-engine discordance → no Mind falsifier triggered.
+
+### V2 — 74HC74 DFF sampler (sim_dff.py)
+
+See `hardware/eco/sim/hdl/README.md`; results land in `dff_results.json`.
+
 ## Simulation methodology notes
 
 - ngspice decks are **generated** per run (`sim_pump.py`) — diode models
@@ -113,6 +185,8 @@ measurement (e.g. bias-current dependence), not a construction guarantee.
 | `hardware/eco/sim/sim_pump.py` | `pump_results.json` | ngspice |
 | `hardware/eco/sim/sim_s1.py` | `s1_results.json` | numpy Monte-Carlo |
 | `hardware/eco/sim/sim_s2.py` | `s2_results.json` | numpy FD |
+| `hardware/eco/sim/hdl/sim_hdl.py` | `hdl_results.json` | iverilog 13.0-1 (V1 cross-engine) |
+| `hardware/eco/sim/hdl/sim_dff.py` | `dff_results.json` | iverilog 13.0-1 (V2 DFF) |
 | `hardware/eco/sim/sim_s3.py` | `s3_results.json` | numpy FD |
 
 Re-run everything: `cd hardware/eco/sim && python3 run_all.py`.

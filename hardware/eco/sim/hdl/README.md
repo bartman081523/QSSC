@@ -79,3 +79,20 @@ python3 sim_hdl.py all     # all pre-registered configs -> hdl_results.json
 
 Wall time ≈ 5–6 min per config (500 gates à 10 ms of simulated ring time);
 configs run sequentially.
+
+## Results (v2 runs, 500 gates à 10 ms)
+
+| Config | σ_N (measured) | numpy σ_n | p1 hdl/ref | h_inf | checks |
+|--------|----------------|-----------|------------|-------|--------|
+| c50 | 341.6 | 0.597 | 0.462 / 0.391 | 0.894 | PASS |
+| c20 | 808.6 | 0.239 | 0.494 / 0.037 | 0.983 | FAIL → attributed (numpy lacks mechanism (c)) |
+| c10 | 1605.1 | 0.119 | 0.538 / 0.000 | 0.894 | FAIL → attributed |
+| c5 | 2756.5 | 0.060 | 0.500 / 0.000 | 1.000 | FAIL → attributed |
+| c50s | 41.0 (base 27.96) | 0.597 | 0.508 / 0.391 | 0.977 | FAIL → attributed (premise inapplicable, incommensurate) |
+
+Recovered coincidence fraction p_rec = 0.062–0.064 at ALL swept σ_c
+(+3.8k of 60,606 pairs/gate); measured signature σ_N·σ_c ≈ 1.6e4
+(different from constant) marks the drift-modulated structure class.  No
+unattributed discordance — the cross-engine finding is that the numpy
+reference is conservative (underestimates entropy) at σ_c ≤ 20 ps, and
+the board-level ≪ 100 kbit/s conclusion stands for both engines.
