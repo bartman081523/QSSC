@@ -96,3 +96,67 @@ Recovered coincidence fraction p_rec = 0.062–0.064 at ALL swept σ_c
 unattributed discordance — the cross-engine finding is that the numpy
 reference is conservative (underestimates entropy) at σ_c ≤ 20 ps, and
 the board-level ≪ 100 kbit/s conclusion stands for both engines.
+
+## V2 — 74HC74 DFF sampler (`sim_dff.py`, race-window Monte-Carlo)
+
+F2 option 2 materialised as a second generated iverilog testbench: RING_A →
+D, RING_B → CLK, a behavioural DFF with metastability aperture AP (race ⇔ a
+D edge within ±AP of the CLK edge; race resolves to a random bit, else the
+sampled D), PCNT counts q rising edges per 10 ms gate.  Reference: the
+analytic race estimate behind `sim_s1.dff_alternative_estimate_bps` =
+758,264 (commit d576511).
+
+Version trail: v1 pre-registered the uniform geometric race model and ran
+all 5 configs; every race-rate check FAILed and the deck-bug audit
+attributed both causes before any design claim — (1) an analysis bug:
+race_cnt is dumped cumulative and v1 averaged the raw column (~250×
+inflation; the pilot's per-gate deltas already matched the model), (2) a
+hand-model error (fifth F3 instance): the deck's event ordering reads d
+post-update but t_d_last pre-update, so EXACT coincidences never race.
+v2 re-registered the race model with the measured σ_c = 0 step (AP ≤ 11 ns
+→ 0, AP > 11 ns → 2/3·F_B, discriminated by two independent configs) and
+the delta-corrected reader, and re-ran ALL configs as a new explicitly
+versioned experiment; the v1 runs were never the basis of a design claim.
+
+### Results (v2, 500 gates à 10 ms, all PASS)
+
+| Config | race/gate (measured vs model) | mean count | p1 | h_inf [bit/gate] | bit/s |
+|--------|------------------------------|------------|-----|------------------|-------|
+| ap11_j50  | 60,662 vs 60,661 (0.002 %) | 22,745 | 0.512 | 0.966 | 97 |
+| ap1n_j50  | 5,363 vs 5,510 (−2.7 %)    | 30,303 | 0.678 | 0.561 | 56 |
+| ap100p_j50| 541 vs 551 (−1.8 %)        | 30,303 | 0.640 | 0.644 | 64 |
+| ap11_j0   | 60,606 vs 60,606 (exact)   | 22,729 | 0.500 | 1.000 | 100 |
+| ap1n_j0   | 0 vs 0 (exact)             | 30,303 | 0.970 | 0.044 | 4 |
+| baseline (AP = 0, σ_c = 0) | 0 | 30,303.08 ± 0.29 | 0.917 | 0.126 | — |
+
+Findings (attribution columns, deck-bug audit clean):
+
+- **Through the PCNT gate-LSB estimator the DFF adds nothing over the
+  plain XOR chain**: 97 bit/s (ap11) vs ~90–100 bit/s (V1).  The F2
+  plan's "~10⁵–10⁶ bit/s" and sim_s1's analytic 758,264 bps are NOT what
+  the PCNT deliverable is; the analytic model conflated race-event rate
+  with deliverable bits — attribution, not a check failure.
+- **The mechanism itself races at 6.07e6/s** (2/3 of CLK edges at
+  AP = 11 ns) with per-race p1 = 0.512 → h ≈ 0.97 bit/race and weak
+  lag-1 (−0.047): a direct q bit-stream readout (GPIO sampling q instead
+  of PCNT edge counting) would access ~10⁶ raw race bits/s.  The readout
+  choice, not the race mechanism, limits the deliverable.  Per-race-bit
+  independence beyond the gate-level lag-1 is NOT measured by this deck
+  (counts only).
+- **The σ_c = 0 step is measured, not assumed**: ap11_j0 = 60,606 =
+  exactly 2/3·F_B·T and ap1n_j0 = 0 — the two configs discriminate the
+  corrected branch uniquely.  Deck-vs-physics caveat: the deck's "exact
+  coincidence never races" is an iverilog event-ordering property and
+  conservative (a physical 74HC74 would be metastable at exact
+  coincidence, adding random bits).
+- ap1n_j0 (AP = 1 ns, σ_c = 0): zero races, deterministic pattern,
+  p1 = 0.97, h = 0.044 bit — the estimator correctly exposes the
+  deterministic pattern (the false-confidence case, now measured).
+- σ_N attribution: ap11_j50 σ_N = 73.9 vs baseline 0.29 (race + jitter
+  count variance); ap1n_j50 σ_N = 0.57 ≈ baseline — races too rare to
+  matter at AP = 1 ns.
+
+F2 decision (Re-Scope vs 74HC74) stays with the user; the measurement
+basis now says: PCNT readout → no gain; direct q readout → the only path
+to ~Mbit/s, and it needs its own estimator/conditioning design (out of
+scope for the pre-registered decks here).

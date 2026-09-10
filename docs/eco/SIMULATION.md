@@ -159,7 +159,44 @@ No unattributed cross-engine discordance → no Mind falsifier triggered.
 
 ### V2 — 74HC74 DFF sampler (sim_dff.py)
 
-See `hardware/eco/sim/hdl/README.md`; results land in `dff_results.json`.
+Second generated iverilog testbench: RING_A → D, RING_B → CLK, behavioural
+DFF with metastability aperture AP (race ⇔ D edge within ±AP of the CLK
+edge → random bit), PCNT counts q rising edges per 10 ms gate.  Reference:
+`sim_s1.dff_alternative_estimate_bps` = 758,264 (analytic, commit
+d576511).  Version trail: v1 race-rate checks all FAILed → deck-bug audit
+found a cumulative-column averaging bug (~250× inflation) and a hand-model
+error (fifth F3 instance: the deck's event ordering means exact
+coincidences never race, measured ap11_j0 = 2/3·F_B and ap1n_j0 = 0); v2
+re-registered the race model with the measured step and re-ran all 5
+configs.
+
+| Config | race/gate (measured vs model) | p1 | h_inf [bit/gate] | checks |
+|--------|------------------------------|-----|------------------|--------|
+| ap11_j50  | 60,662 vs 60,661 (0.002 %) | 0.512 | 0.966 | PASS |
+| ap1n_j50  | 5,363 vs 5,510 (−2.7 %)    | 0.678 | 0.561 | PASS |
+| ap100p_j50| 541 vs 551 (−1.8 %)        | 0.640 | 0.644 | PASS |
+| ap11_j0   | 60,606 vs 60,606 (exact)   | 0.500 | 1.000 | PASS |
+| ap1n_j0   | 0 vs 0 (exact)             | 0.970 | 0.044 | PASS |
+
+All 5 configs PASS under the pre-registered bands.  Findings:
+
+- **PCNT readout**: the DFF option delivers 97 bit/s (ap11_j50) —
+  indistinguishable from the plain XOR chain (~90–100 bit/s, V1).  The
+  F2 plan's "~10⁵–10⁶ bit/s" and the analytic 758,264 bps conflate
+  race-event rate with deliverable bits (attribution, not a check
+  failure).
+- **Direct q readout**: the mechanism races at 6.07e6/s (2/3 of CLK
+  edges at AP = 11 ns), per-race p1 = 0.512 → h ≈ 0.97 bit/race, lag-1
+  −0.047 — a GPIO bit-stream readout would access ~10⁶ raw race bits/s;
+  the readout choice, not the mechanism, limits the deliverable.
+  Per-race-bit independence beyond gate-level lag-1 is unmeasured (this
+  deck outputs counts only).
+- ap1n_j0: zero races, deterministic pattern (p1 = 0.97, h = 0.044 bit) —
+  the false-confidence case, now measured directly.
+
+F2 decision (Re-Scope vs 74HC74) remains open; measurement basis: PCNT →
+no gain, direct q readout → the only ~Mbit/s path (needs its own
+estimator/conditioning design).  Details: `hardware/eco/sim/hdl/README.md`.
 
 ## Simulation methodology notes
 
