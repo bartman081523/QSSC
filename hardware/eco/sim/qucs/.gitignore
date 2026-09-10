@@ -1,0 +1,7 @@
+# _build artifacts (generated netlists + raw qucsator dats, 5-300 MB)
+_build/
+__pycache__/
+*.pyc
+_probe14.dat
+_probe14.net
+_probe.cir
