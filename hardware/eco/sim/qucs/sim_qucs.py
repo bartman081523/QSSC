@@ -66,6 +66,22 @@ probes _probe3.._probe13 in _build/, all pre-entropy):
       (no interpolation rows added); read_dat on a 78 MB dat ~ 1.3 s.
       v1's implicit 10 ns saved grid (Points = stop/10 ns) wrote
       78-312 MB dats for nothing -- pass A measures are window means.
+  (l) runtime-guard amendment, applied before any successful v3 run: the
+      v3 default subprocess timeout of 1800 s killed the pre-registered
+      12 ms pass A at 30 min (measured calibration 709 s wall @ 4 ms
+      hard-edge -> ~44 s/ms^2 quadratic -> ~6.4 ks expected at 12 ms),
+      before any dat existed.  pass A now passes
+      timeout = max(1800 s, 90 s/ms^2 * stop^2) (2x margin over the
+      quadratic calibration; 24 ms extension -> ~14.4 h guard).
+  (m) pass-B guard amendment, applied before any successful v3 pass B:
+      probes on the pass-B window (100 us @ 5 ns grid took 3114 s,
+      avg time-step 0.567 ns, 593,507 non-convergences -> ~5.2 ms per
+      restart) show the cost is the non-convergence density of the
+      C17-relaxation transient, NOT the output grid (the 0.5 ns vs 5 ns
+      grid changes nothing in solver steps -- output-only).  The v3
+      default 1800 s timeout killed the pilot pass B just short of its
+      ~3.1 ks completion.  pass B timeout is now 9600 s (3x margin).
+      Grid, window and measures stay exactly as pre-registered.
 
 Method (per config, no ngspice-derived numbers anywhere in the deck;
 v3 after the v2 pilot over-provisioned the settle (analytic tau 10 ms vs
@@ -355,7 +371,11 @@ def pass_a(cfg):
     for k in range(settle["max_extensions"] + 1):
         points = int(round(stop * 1e-3 / settle["pass_a_grid_s"]))
         net = gen_netlist(cfg, "a%d" % k, 0.0, 0.0, 0.0, stop, points)
-        wall, err = run_qucsator(net)
+        # anti-hang guard scaled to the measured calibration (709 s wall for
+        # 4 ms hard-edge -> ~44 s/ms^2 quadratic, 2x margin); the v3 default
+        # of 1800 s killed the 12 ms pass A at 30 min before any dat existed
+        wall, err = run_qucsator(
+            net, timeout_s=max(1800, int(90.0 * stop * stop)))
         wall_total += wall
         times, sig = read_dat(os.path.basename(net).replace(".net", ".dat"))
         drift = window_drift(times, sig["vpump.Vt"], 100e-6)
@@ -390,7 +410,11 @@ def pass_b(cfg, state):
     p = PRE_REGISTERED["pass_b"]
     net = gen_netlist(cfg, "b", 0.0, state["vp_ss"], state["vp_ss"],
                       p["stop_ms"], p["points"], start_ms=p["start_ms"])
-    wall, err = run_qucsator(net)
+    # anti-hang guard from the probe measurement (_pbX: 100 us window took
+    # 3114 s; the non-convergence density of the C17-relaxation transient
+    # dominates, the 0.5 ns output grid is output-only); v3 default of
+    # 1800 s killed the pilot pass B just short of its ~3.1 ks completion
+    wall, err = run_qucsator(net, timeout_s=9600)
     times, sig = read_dat(os.path.basename(net).replace(".net", ".dat"))
     meas = measures(times, sig, p["meas_from_ms"] * 1e-3)
     meas["wall_s"] = round(wall, 1)
@@ -408,7 +432,7 @@ def ngspice_ref_rows(force=False):
     """All 7 configs through the ngspice deck at stop 50 ms (settled)."""
     if os.path.exists(REF_JSON) and not force:
         with open(REF_JSON) as fh:
-            return json.load(fh)
+            return json.load(fh)["rows"]
     rows = []
     for cfg in PRE_REGISTERED["configs"]:
         r = ngspice_run_one(cfg["f_mhz"], cfg["c17"],
@@ -455,7 +479,8 @@ def run_config(cfg, ref_rows):
         "config": cfg,
         "pass_a": state,
         "measures": {k: round(v, 8) for k, v in meas.items()},
-        "ngspice_ref_50ms": {k: round(v, 8) for k, v in ref.items()},
+        "ngspice_ref_50ms": {k: (round(v, 8) if isinstance(v, (int, float))
+                                 else v) for k, v in ref.items()},
         "checks": [{"name": n, "pass": bool(p)} for (n, p) in checks],
         "all_pass": all(p for (_, p) in checks),
     }
