@@ -15,15 +15,21 @@ finding), never absorbed.
 |---|-----------|--------------------------|
 | a | two-ring phase diffusion: σ_N² = (f_A³+f_B³)·σ_c²·T vs single-oscillator (f_A+f_B)³·σ_c²·T → predicted ratio ≈ 0.545 | absent (overestimates) |
 | b | deterministic beat: equal t_pd → f_A:f_B = 5:3 exactly, beat 330 ns; 10 ms gate is not an integer number of beats | truncated away (`int(n_periods)`) |
-| c | coincidence recovery: coincident edge pairs separate under jitter → short XOR pulses the 80 MHz sampler recovers (measured ~30% at σ_c = 50 ps) | absent (no sampler stage at all) |
+| c | coincidence separation + sampler aperture: zero-jitter the XOR has 6 rising edges per beat = 181,818/gate, but the 11 ns LOW gaps between adjacent HIGH intervals make the 80 MHz sampler merge 2 of 30 rising edges per 132-sample alias window → deterministic baseline 169,697.08 ± 0.51; jitter separates the 60,606 coincidence pairs/gate by the relative-phase drift (ONE random walk across the whole gate) → short XOR pulses, recovered fraction drift-dependent | absent (no sampler stage, no coincidence grid) |
 | d | anything else | — deck-bug audit before any design claim (F3 lesson) |
 
-Mechanism (c) was found by the throughput pilot (3 gates, timing-only,
-entropy output discarded): zero-jitter baseline 151,515 counts/gate
-(5 rising XOR edges per 330 ns beat — a hand model predicting 6/beat was
-wrong, third instance of the F3 pattern), jittered pilot 169,697 → the
-difference is recovered coincidence pulses. This was pre-registered as a
-measured recovery term BEFORE the first entropy run.
+Mechanism (c) was measured by the deck-bug audit smoke runs (pre-entropy,
+output discarded, post commit e13c757): baseline 169,697.08 ± 0.51
+counts/gate (= 181,818 true rising edges × 28/30 — a "5 per beat / 151,515"
+hand model was wrong, fourth F3 instance), jittered σ_c = 50 ps:
+173,478 ± 262 (+3,781 recovered, p_rec = 0.062). The i.i.d.-Bernoulli
+recovery model (σ_rec ≈ 59.5) was FALSIFIED by the measured σ_N = 262
+(≈ 4.4×) — the relative phase is one random walk, not independent pairs.
+At σ_c = 5 ps the engines discord in the other direction: numpy predicts
+σ_n = 0.06 counts → p1 = h_inf = 0 (its "false-confidence regime"),
+while the real topology + sampler gives σ_N = 3096, h_inf = 0.585 bit
+(58.5 bit/s) — the coincidence mechanism keeps count variance alive even
+at small σ_c. All attributed to the numpy model lacking mechanism (c).
 
 ## Provenance ledger
 
@@ -34,9 +40,10 @@ measured recovery term BEFORE the first entropy run.
 | σ_c = 5–50 ps cycle-to-cycle per ring | C | literature HC04 class; swept, never a point value |
 | per-inverter t_pd spread ±25% | C | same grade as the sim suite; separate config c50s |
 | PCNT input stage = 80 MHz sampling synchroniser | B | ESP32-S3 TRM (APB clock); 1-FF sampler model |
-| σ_half = σ_c/√2 per half-period, i.i.d. Gaussian | A | composes to exactly σ_c period jitter and σ_c·√(f·T) phase diffusion |
+| σ_half = σ_c/√2 per half-period, i.i.d. Gaussian | A | composes to exactly σ_c period jitter and σ_c·√(f·T) phase diffusion; unit conversion ps→fs is ×1e3 (v1 used ×1e-3 → all jitter silently zero — found by the deck-bug audit, fixed pre-entropy) |
 | beat = LCM(66 ns, 110 ns) = 330 ns | A | derived; measured independently by the σ_c = 0 baseline |
-| recovery term N_c·p_rec·(1−p_rec), i.i.d. Bernoulli | C | pre-registered approximation; if σ_N misses the band, attribution columns decide |
+| recovery term N_c·p_rec·(1−p_rec), i.i.d. Bernoulli | C | FALSIFIED by the smoke (measured σ_N ≈ 4.4× the i.i.d. value); kept as an attribution column, not a check |
+| p_rec = (mean_run − mean_base)/N_c | C | measured in-run, attribution only |
 | estimator (p1, h_inf, lag-1) | — | line-for-line parity copy of `sim_s1.monte_carlo_lsb_entropy` |
 | tool | — | iverilog/vvp 13.0-1 (Arch native, no Docker); generated TBs in `_build/` (gitignored), never hand-edited |
 
@@ -48,14 +55,19 @@ zero-jitter baseline n_gates = 12, the check bands and the falsifier, all
 committed before the first entropy run. Post-hoc band changes are only
 allowed as a new explicitly versioned experiment (Anti-Sharpshooter).
 
+Version trail: v1 (commit e13c757) carried the i.i.d. recovery band; the
+deck-bug audit then found the unit bug and falsified the i.i.d. model.
+v2 re-registers the checks on {count rate, h_inf bound, p1 parity,
+jitter-dominance} before the first entropy run; no v1 band was ever
+evaluated against an entropy run.
+
 - all_pass in `hdl_results.json` is model self-consistency under the
   pre-registered bands — **never** a hardware go/no-go (G1/G4 are
   measurement gates).
-- Falsifier: a config whose (σ_N, p1, h_inf) cannot be reconciled with
-  {zero-jitter baseline pattern + analytic two-ring diffusion + measured
-  recovery} within the bands, AND survives the deck-bug audit → unattributed
-  cross-engine discordance; > 2× band width = ElectronicEngineeringMind
-  falsifier.
+- Falsifier: a config whose (p1, h_inf) cannot be reconciled with the
+  numpy reference within the p1_parity_abs band, AND survives the
+  deck-bug audit → unattributed cross-engine discordance; > 2× unexplained
+  = ElectronicEngineeringMind falsifier.
 
 ## Run
 

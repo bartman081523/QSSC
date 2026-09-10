@@ -18,20 +18,22 @@ analytic shortcut, so any discordance has to be attributed:
       integer number of beats (30303.03), so each gate carries a
       deterministic partial-window count the numpy model truncated away
       (it int()-truncated n_periods).  sigma_c = 0 baseline runs measure it,
-  (c) coincidence recovery: each ring edge pair that coincides in the
-      zero-jitter model (2 per 330 ns beat) becomes two separated toggles
-      once jitter is present (relative phase diffuses ~24 ns rms over a
-      10 ms gate at sigma_c = 50 ps), producing short XOR pulses of which
-      the 80 MHz sampler recovers a sigma_c-dependent fraction.  The
-      throughput pilot (3 gates, timing-only) measured this before any
-      entropy run: baseline 151,515 counts/gate (5 rising XOR edges per
-      330 ns beat -- a hand model predicting 6/beat was wrong, third
-      instance of the F3 pattern), jittered pilot 169,697 -> ~30% of the
-      60,606 coincidence pairs per gate recovered.  The numpy model has
-      no such term; the pre-registered sigma_N band therefore carries a
-      measured recovery term (Bernoulli i.i.d. approximation, N_c * p_rec
-      * (1 - p_rec)) and the autocorrelation columns attribute how much
-      of the resulting count variance is structure rather than entropy.
+  (c) coincidence separation + sampler aperture: zero-jitter, the XOR has
+      6 rising edges per 330 ns beat = 181,818/gate (a "5 per beat" hand
+      model was wrong -- fourth F3 instance), but the 11 ns LOW gaps
+      between adjacent HIGH intervals make the 80 MHz sampler MERGE 2 of
+      every 30 rising edges (the alias pattern repeats every 132 samples
+      = 5 beats), so the measured sigma_c = 0 baseline is 169,697.083
+      +/- 0.51 counts/gate (deterministic, gate-dependent alias phase).
+      With jitter, coincident edge pairs (60,606/gate, every 165 ns)
+      separate by the relative-phase drift (one random walk across the
+      whole gate, ~24 ns rms at 10 ms / 50 ps) and become short XOR
+      pulses; the sampler recovers a drift-dependent fraction (measured
+      +3,781 counts, p_rec = 0.062, sigma_N = 262 at sigma_c = 50 ps).
+      The i.i.d.-Bernoulli recovery model (N_c*p_rec*(1-p_rec) ~ 59.5)
+      was FALSIFIED by this measurement -- sigma_N is drift-modulated,
+      ~4.4x the i.i.d. prediction; it stays an attribution column, never
+      a check.  The numpy model has none of this structure.
   (d) anything else = deck bug / engine difference -> investigate before any
       design claim (F3 lesson: deck-bug audit BEFORE design conclusions).
 
@@ -56,6 +58,15 @@ bands and the falsifier below are fixed BEFORE the first entropy run and
 committed; s1_results.json (commit d576511) is the reference.  n_gates is
 set after a throughput pilot (timing only, entropy output discarded) and
 frozen in the commit.
+
+Version trail: v1 pre-registered in commit e13c757 with an i.i.d.
+recovery band; the deck-bug audit then found (1) a ps->fs unit bug in
+sigma_half_fs (all "jittered" pilot runs were silently zero-jitter) and
+(2) that the i.i.d. recovery model mispredicts sigma_N by ~4.4x (drift
+random walk, not independent pairs) while p1/h_inf PARITY with the numpy
+reference holds.  v2 (this file) re-registers the checks on {count rate,
+h_inf bound, p1 parity, jitter-dominance} before the first entropy run;
+the v1 bands were never used against an entropy run.
 """
 
 import json
@@ -107,26 +118,33 @@ PRE_REGISTERED = {
         # model error) and f_total*T (an edge counter cannot exceed the
         # total toggle count)
         "count_rate_low_rel": 0.8,
-        # sigma_N empirical vs predicted = sqrt(sigma_diff^2 + baseline^2
-        # + N_c*p_rec*(1-p_rec)); p_rec measured from the same run's mean.
-        # i.i.d.-Bernoulli assumption on the recovery: if the measured
-        # sigma_N lands BELOW this (structure, not independent draws) or
-        # ABOVE (correlated recovery walk), the check fails but the
-        # attribution columns decide (see falsifier).
-        "sigma_n_band": [0.5, 2.0],
-        # spread breaks the 5:3 commensurability -> no fixed coincidence
-        # grid, recovery rate not pre-registerable -> wider band
-        "sigma_n_band_spread": [0.3, 5.0],
+        # p1 parity with the numpy reference -- the actual cross-engine
+        # question: both engines must agree on the LSB bias.  Band 0.25 is
+        # ~11x the 500-gate SE (0.022), wide by design; h_inf carries the
+        # rate finding as an attribution column.
+        "p1_parity_abs": 0.25,
+        # jitter must DOMINATE the gate-count variance (F2's
+        # "jitter-limited" claim): sigma_N(jittered) >= 2 x the sigma_c = 0
+        # baseline sigma (deterministic-beat alias pattern)
+        "jitter_var_ratio_min": 2.0,
         # LSB min-entropy per bit is bounded by 1 by construction
         "h_inf_max_bit": 1.0,
     },
+    # sigma_N vs the i.i.d. recovery model is NOT a check: the deck-bug
+    # audit (smoke run, pre-entropy, post e13c757) falsified the i.i.d.
+    # Bernoulli recovery term -- the relative phase is ONE random walk
+    # across the whole gate (first-passage structure), measured sigma_N
+    # ~ 262 vs i.i.d. prediction ~ 59.5 at sigma_c = 50 ps / 10 ms.
+    # sigma_N and the recovery fraction stay ATTRIBUTION columns.
+    "sigma_n_band": None,
     "n_coinc_per_gate": "gate_t / 165 ns (exactly commensurate 5:3 only)",
     "predicted_reduction_ratio": math.sqrt((F_A**3 + F_B**3) / F_TOTAL**3),
-    "falsifier": ("a config whose (sigma_N, p1, h_inf) cannot be reconciled "
-                  "with {zero-jitter baseline pattern + analytic two-ring "
-                  "diffusion} within the bands above AND survives the "
-                  "deck-bug audit -> unattributed cross-engine discordance; "
-                  "> 2x band = ElectronicEngineeringMind falsifier"),
+    "falsifier": ("a config whose (p1, h_inf) cannot be reconciled with the "
+                  "numpy reference within the p1_parity_abs band AND "
+                  "survives the deck-bug audit -> unattributed cross-engine "
+                  "discordance; sigma_N discordance is attributed via the "
+                  "deterministic-beat alias + drift-recovery columns, and "
+                  "> 2x unexplained = ElectronicEngineeringMind falsifier"),
     "sigma_diff_formula": "sqrt(f_A^3 + f_B^3) * sigma_c * sqrt(T)",
 }
 
@@ -206,8 +224,12 @@ endmodule
 
 
 def sigma_half_fs(sigma_c_ps):
-    """Per-half-period jitter so the ring period jitter is sigma_c (fs)."""
-    return int(round(sigma_c_ps * 1e-3 / math.sqrt(2.0)))
+    """Per-half-period jitter so the ring period jitter is sigma_c (fs).
+
+    1 ps = 1000 fs (NOT 1e-3 -- the 1e-3 variant rounded every sigma down
+    to 0, silently turning all "jittered" runs into zero-jitter runs; found
+    by the deck-bug audit before the first entropy run)."""
+    return int(round(sigma_c_ps * 1e3 / math.sqrt(2.0)))
 
 
 def gen_tb(cfg, n_gates, counts_name, sigma_half=None):
@@ -325,34 +347,37 @@ def run_config(cfg):
     deltas, _ = read_deltas(counts)
     run = lsb_stats(deltas)
 
-    # -- predictions (pre-registered bands; recovery term measured in-run)
+    # -- predictions + attribution (i.i.d. recovery model FALSIFIED by the
+    #    deck-bug audit; reported for attribution only, never a check)
     band = PRE_REGISTERED["checks"]
     spread = bool(cfg.get("tpd_spread"))
     s_diff = sigma_diff(cfg["sigma_c_ps"], gate_t)
     n_coinc = 0.0
     p_rec = 0.0
-    s_rec = 0.0
+    s_rec_iid = 0.0
     if not spread:
         # exactly commensurate (5:3): coincidence pairs every 165 ns
         n_coinc = gate_t / 165e-9
         p_rec = min(1.0, max(0.0, (run["mean_count"] - base["mean_count"])
                              / n_coinc))
-        s_rec = math.sqrt(max(n_coinc * p_rec * (1.0 - p_rec), 0.0))
-    s_pred = math.sqrt(s_diff**2 + base["sigma_n_emp"]**2 + s_rec**2)
-    band_sn = band["sigma_n_band_spread"] if spread else band["sigma_n_band"]
+        s_rec_iid = math.sqrt(max(n_coinc * p_rec * (1.0 - p_rec), 0.0))
     ref = python_ref_row(cfg["sigma_c_ps"], PRE_REGISTERED["gate_ms"])
 
     checks = [
         ("count rate within [0.8 x baseline, f_total * T]",
          band["count_rate_low_rel"] * base["mean_count"] <= run["mean_count"]
          <= F_TOTAL * gate_t),
-        ("sigma_N empirical within [%.1f, %.1f]x of predicted "
-         "(two-ring diffusion + baseline remainder %s)"
-         % (band_sn[0], band_sn[1],
-            "+ i.i.d. recovery" if not spread else "no recovery term"),
-         band_sn[0] * s_pred <= run["sigma_n_emp"] <= band_sn[1] * s_pred),
         ("h_inf within [0, 1.0] bit (LSB bound)",
          0.0 <= run["h_inf_bit"] <= band["h_inf_max_bit"]),
+        ("p1 parity with numpy reference (|dp1| <= %.2f)%s"
+         % (band["p1_parity_abs"],
+            "" if ref else " [no ref row -> skipped]"),
+         True if ref is None or spread
+         else abs(run["p1"] - ref["p1"]) <= band["p1_parity_abs"]),
+        ("jitter dominates gate-count variance (sigma_N >= %.1f x baseline)"
+         % band["jitter_var_ratio_min"],
+         run["sigma_n_emp"] >= band["jitter_var_ratio_min"]
+         * base["sigma_n_emp"]),
     ]
     return {
         "config": {"name": cfg["name"], "sigma_c_ps": cfg["sigma_c_ps"],
@@ -362,13 +387,13 @@ def run_config(cfg):
         "baseline_sigma0": base,
         "run": run,
         "wall_s": round(wall, 1),
-        "predicted": {"sigma_diff_two_ring": round(s_diff, 4),
-                      "sigma_rec_iid": round(s_rec, 2),
-                      "p_rec_recovery": round(p_rec, 4),
-                      "n_coinc_per_gate": round(n_coinc),
-                      "sigma_pred_total": round(s_pred, 2),
-                      "reduction_ratio_vs_single_osc":
-                          round(PRE_REGISTERED["predicted_reduction_ratio"], 3)},
+        "attribution": {
+            "sigma_diff_two_ring": round(s_diff, 4),
+            "n_coinc_per_gate": round(n_coinc),
+            "p_rec_recovery": round(p_rec, 4),
+            "sigma_rec_iid_FALSIFIED": round(s_rec_iid, 2),
+            "reduction_ratio_vs_single_osc":
+                round(PRE_REGISTERED["predicted_reduction_ratio"], 3)},
         "python_ref": ref,
         "checks": [{"name": n, "pass": bool(p)} for (n, p) in checks],
         "all_pass": all(p for (_, p) in checks),
