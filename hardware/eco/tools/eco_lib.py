@@ -539,7 +539,7 @@ def build_lib():
       '(font (size 1.27 1.27))))')
     a('\t\t\t(property "Value" "ESP32-S3-WROOM-1" (at 0 -43.18 0) (effects '
       '(font (size 1.27 1.27))))')
-    a('\t\t\t(property "Footprint" "RF_Module:ESP32-S3-WROOM-1" (at 0 0 0) '
+    a('\t\t\t(property "Footprint" "Espressif:ESP32-S3-WROOM-1" (at 0 0 0) '
       + _FP + ')')
     a('\t\t\t(property "Datasheet" "https://documentation.espressif.com/'
       'esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf" (at 0 0 0) '

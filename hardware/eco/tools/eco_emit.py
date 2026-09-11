@@ -373,7 +373,7 @@ IC_FP = {
                     "74HC74 dual D-FF race sampler"),
     "QSSC:ME6211": ("Package_TO_SOT_SMD:SOT-23-5",
                     "ME6211C33 LDO 3.3 V"),
-    "QSSC:ESP32-S3-WROOM-1": ("RF_Module:ESP32-S3-WROOM-1",
+    "QSSC:ESP32-S3-WROOM-1": ("Espressif:ESP32-S3-WROOM-1",
                               "ESP32-S3 module"),
 }
 

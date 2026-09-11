@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/run/media/julian/ML2/Python/QNOS-2026/QSSC/hardware/eco/kicad/eco_entropycore.kicad_sch")
-		(date "2026-09-11T06:16:42")
+		(date "2026-09-11T06:30:07")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -1161,11 +1161,11 @@
 		(comp
 			(ref "D4")
 			(value "BPW34")
-			(footprint "Diode_THT:D_BPW34")
+			(footprint "OptoDevice:Osram_DIL2_4.3x4.65mm_P5.08mm")
 			(description "Photodiode BPW34")
 			(fields
 				(field
-					(name "Footprint") "Diode_THT:D_BPW34")
+					(name "Footprint") "OptoDevice:Osram_DIL2_4.3x4.65mm_P5.08mm")
 				(field
 					(name "Datasheet")
 				)
@@ -3098,12 +3098,12 @@
 		(comp
 			(ref "U1")
 			(value "ESP32-S3-WROOM-1-N8R8")
-			(footprint "RF_Module:ESP32-S3-WROOM-1")
+			(footprint "Espressif:ESP32-S3-WROOM-1")
 			(datasheet "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf")
 			(description "ESP32-S3-WROOM-1 module")
 			(fields
 				(field
-					(name "Footprint") "RF_Module:ESP32-S3-WROOM-1")
+					(name "Footprint") "Espressif:ESP32-S3-WROOM-1")
 				(field
 					(name "Datasheet") "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf")
 				(field
@@ -4359,7 +4359,7 @@
 				(field
 					(name "Value") "ESP32-S3-WROOM-1")
 				(field
-					(name "Footprint") "RF_Module:ESP32-S3-WROOM-1")
+					(name "Footprint") "Espressif:ESP32-S3-WROOM-1")
 				(field
 					(name "Datasheet") "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf")
 				(field

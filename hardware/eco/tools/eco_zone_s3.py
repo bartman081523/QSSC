@@ -11,8 +11,12 @@ HDR_FP = "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
 def s3_zone():
     out = []
     a = out.append
-    # D4 BPW34 reverse-biased: K (pin1) to TIA_IN, A (pin2) to GND
-    a(DIO("D4", "Device:D_Photo", "BPW34", "Diode_THT:D_BPW34",
+    # D4 BPW34 reverse-biased: K (pin1) to TIA_IN, A (pin2) to GND.
+    # FP: BPW34 is an Osram DIL-2 photodiode, 5.08 mm lead pitch
+    # (Vishay datasheet 5.4x4.3 mm body; LCSC C85128 P=5.1 mm) ->
+    # official OptoDevice DIL2 4.3x4.65mm_P5.08mm.
+    a(DIO("D4", "Device:D_Photo", "BPW34",
+          "OptoDevice:Osram_DIL2_4.3x4.65mm_P5.08mm",
           "Photodiode BPW34", 133.35, 168.91, "1", "2",
           ("L", "TIA_IN"), ("P", "GND")))
     # TIA: U4.1, R12 470k || C11 4.7p

@@ -72,7 +72,7 @@ def u1_symbol():
     a(_symbol_instance(
         "QSSC:ESP32-S3-WROOM-1", "U1", "ESP32-S3-WROOM-1-N8R8",
         U1_X, U1_Y, 0, 1, {num for (num, _, _, _, _) in U1_PINS},
-        "RF_Module:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1 module", True,
+        "Espressif:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1 module", True,
         ref_xy=(153.67, 85.09), val_xy=(153.67, 176.53)))
     register_ic("U1", "QSSC:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8R8")
     return "".join(out)
