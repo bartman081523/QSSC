@@ -194,9 +194,21 @@ All 5 configs PASS under the pre-registered bands.  Findings:
 - ap1n_j0: zero races, deterministic pattern (p1 = 0.97, h = 0.044 bit) —
   the false-confidence case, now measured directly.
 
-F2 decision (Re-Scope vs 74HC74) remains open; measurement basis: PCNT →
-no gain, direct q readout → the only ~Mbit/s path (needs its own
-estimator/conditioning design).  Details: `hardware/eco/sim/hdl/README.md`.
+**F2 decision (2026-09-11): 74HC74 race-window sampler adopted.**  U8
+(74HC74 dual D-FF, SOIC-14) is now on the schematic: RING_A → 1D, RING_B →
+1CLK, 1PRE/1CLR → 3V3, 1Q → DFF_Q → IO21 (direct q readout); FF2 tied off
+(PRE/CLR → 3V3, D/CLK → GND, outputs NC); decoupled by C21.  Rationale:
+the cross-engine basis says PCNT gate-LSB gains nothing (97 bit/s ≈ XOR
+chain) while the direct q bitstream is the only ~Mbit/s path (6.07e6
+races/s × h ≈ 0.97 bit/race); PCNT-LSB stays as the fallback input
+(IO4).  Honest caveats recorded: per-race independence beyond gate-level
+lag-1 (−0.047) is **unmeasured**; the conditioning/estimator design for
+the raw bitstream is follow-up firmware work, and the G1 measurement
+remains the arbiter of any deliverable claim.  Added ring tap loads
+(+1 HC input per ring) sit inside the 5–12.5 MHz pump-validated sweep
+band (V3).  Schematic: rev v0.1-m2a, ERC 0/0, netlist audited (DFF_Q =
+U1.23+U8.5+TP7.1); pinout verified against TI SCLS094F §5.  Details:
+`hardware/eco/sim/hdl/README.md`.
 
 ## Simulation methodology notes
 

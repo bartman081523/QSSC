@@ -4,12 +4,14 @@ QSSC-ECO EntropyCore schematic (gen_eco_sch.py)."""
 
 TITLE_BLOCK = {
     "title": "QSSC-ECO EntropyCore",
-    "date": "2026-09-09",
-    "rev": "v0.1-m2",
+    "date": "2026-09-11",
+    "rev": "v0.1-m2a",
     "company": "QSSC fork (bartman081523)",
     "comments": [
         "Sources: S1 ring-osc XOR -> IO4 | S2 zener avalanche -> IO1 | "
         "S3 BPW34 shot-noise -> IO2 | S4 internal TRNG",
+        "F2: 74HC74 race sampler U8 (RING_A x RING_B) -> DFF_Q on IO21, "
+        "direct q readout (sim/hdl V2 cross-engine basis)",
         "Plan: qssc-fork-eco-qrng (M2) - branch fork/eco-qrng",
         "ERC: benign input-pin-not-driven warnings pinned to ignore in "
         "eco_entropycore.kicad_pro",
@@ -23,6 +25,7 @@ ZONE_TITLES = [
     ("POWER", 20.32, 35.56, 1.27, True),
     ("ESP32-S3", 119.38, 73.66, 1.27, True),
     ("S1 RING-OSCILLATOR XOR", 215.9, 25.4, 1.27, True),
+    ("S1 DFF RACE SAMPLER (F2)", 364.49, 35.56, 1.27, True),
     ("S2 ZENER AVALANCHE", 20.32, 152.4, 1.27, True),
     ("S3 SHOT-NOISE PHOTODIODE (G4)", 127, 152.4, 1.27, True),
     ("HEADERS", 243.84, 152.4, 1.27, True),
@@ -40,13 +43,23 @@ NOTES = [
     "-100 (R9 100k / R10 1k); R16 + C13 low-pass to ADC_S2 (IO1).",
     "4. S3 chain: D4 BPW34 reverse-biased (K at TIA_IN), illuminated by D5 "
     "through R18 330R from LED_A (IO5). TIA: R12 470k || C11 4.7p; second "
-    "stage gain approx -24 (R14 240k / R13 10k); R17 + C14 to ADC_S3 (IO2). "
+    "stage gain approx -100 (R14 1M / R13 10k; sim finding F1 - the x24 "
+    "stage sat below the ADC noise floor); R17 + C14 to ADC_S3 (IO2). "
     "G4 gate: noise-vs-current exponent 0.5 +/- 0.1.",
     "5. VREF = 3V3/2 via R23/R24 (10k each), buffered by U3.2 -> VREFB, "
     "R25 100R + C20 10u decouple VREF for both ADC channels and op-amps.",
     "6. IO35/IO36/IO37 (pins 28-30) are the N8R8 octal PSRAM bus -> NC. "
     "Footprints provisional until DRC; BAT54 SOT-23 pad map: pin1 = A, "
     "pin3 = K; SHLD tied to GND at a single point.",
+    "7. F2 decision (2026-09-11): U8 74HC74 race-window sampler - RING_A -> "
+    "1D, RING_B -> 1CLK, 1Q -> DFF_Q (IO21, direct q readout). Basis: "
+    "sim/hdl V2 cross-engine MC (iverilog, 5/5 configs PASS): PCNT gate-LSB "
+    "path 97 bit/s (no gain vs the XOR chain); the deliverable path is the "
+    "raw q bitstream, approx 1e6 race bits/s at h approx 0.97 bit/race - "
+    "conditioning/estimator design and the G1 measurement are follow-up. "
+    "FF2 tied off (PRE/CLR -> 3V3, D/CLK -> GND, outputs NC). Pinout per "
+    "TI SCLS094F; U8 pin14=3V3, pin7=GND, decoupled by C21. Ring tap loads "
+    "(+1 HC input per ring) sit inside the 5-12.5 MHz pump-validated band.",
 ]
 
 NOTE_Y0 = 228.6

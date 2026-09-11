@@ -369,6 +369,8 @@ IC_FP = {
                     "74HC04 hex inverter"),
     "QSSC:74HC86": ("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
                     "74HC86 quad XOR"),
+    "QSSC:74HC74": ("Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+                    "74HC74 dual D-FF race sampler"),
     "QSSC:ME6211": ("Package_TO_SOT_SMD:SOT-23-5",
                     "ME6211C33 LDO 3.3 V"),
     "QSSC:ESP32-S3-WROOM-1": ("RF_Module:ESP32-S3-WROOM-1",

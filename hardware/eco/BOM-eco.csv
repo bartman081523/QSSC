@@ -1,6 +1,6 @@
 Refs,Qty,Value,Footprint,Description
 "C1;C2;C4;C16;C19;C20","6","10u","Capacitor_SMD:C_0805_2012Metric","Capacitor SMD 0805"
-"C3;C5;C6;C7;C8;C9;C10;C12;C17;C18","10","100n","Capacitor_SMD:C_0805_2012Metric","Capacitor SMD 0805"
+"C3;C5;C6;C7;C8;C9;C10;C12;C17;C18;C21","11","100n","Capacitor_SMD:C_0805_2012Metric","Capacitor SMD 0805"
 "C11","1","4.7p","Capacitor_SMD:C_0805_2012Metric","Capacitor SMD 0805"
 "C13;C14","2","10n","Capacitor_SMD:C_0805_2012Metric","Capacitor SMD 0805"
 "C15","1","1u","Capacitor_SMD:C_0805_2012Metric","Capacitor SMD 0805"
@@ -27,3 +27,4 @@ Refs,Qty,Value,Footprint,Description
 "U3;U4","2","TLV9002","Package_SO:SOIC-8_3.9x4.9mm_P1.27mm","TLV9002 dual RRIO op-amp"
 "U5;U6","2","74HC04","Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","74HC04 hex inverter"
 "U7","1","74HC86","Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","74HC86 quad XOR"
+"U8","1","74HC74","Package_SO:SOIC-14_3.9x8.7mm_P1.27mm","74HC74 dual D-FF race sampler"

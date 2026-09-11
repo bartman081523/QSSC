@@ -156,7 +156,9 @@ Findings (attribution columns, deck-bug audit clean):
   count variance); ap1n_j50 σ_N = 0.57 ≈ baseline — races too rare to
   matter at AP = 1 ns.
 
-F2 decision (Re-Scope vs 74HC74) stays with the user; the measurement
-basis now says: PCNT readout → no gain; direct q readout → the only path
-to ~Mbit/s, and it needs its own estimator/conditioning design (out of
-scope for the pre-registered decks here).
+F2 decision (2026-09-11, user-delegated): **74HC74 race-window sampler
+adopted** — the measurement basis above is the rationale.  PCNT gate-LSB
+(IO4) stays as fallback; U8.1 (1D ← RING_A, 1CLK ← RING_B, 1Q → DFF_Q →
+IO21) carries the direct q readout, whose conditioning/estimator design
+and the per-race independence question remain open (out of scope for the
+pre-registered decks here; G1 measurement is the arbiter).

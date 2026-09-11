@@ -34,7 +34,8 @@ U1_ATT = {
     "27": ("L", "BOOT"),       # boot strap (R2 pull-up + SW1)
     "26": ("L", "IO45"),       # VDD_SPI strap (R4 pull-down)
     "24": ("L", "ST_LED"),     # status LED drive
-    "25": ("N",), "23": ("N",), "21": ("N",), "22": ("N",),
+    "25": ("N",), "21": ("N",), "22": ("N",),
+    "23": ("L", "DFF_Q"),      # IO21 <- U8.5 direct q race bitstream (F2)
     "41": ("P", "GND"),        # EPAD
 }
 

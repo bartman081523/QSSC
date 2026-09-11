@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/run/media/julian/ML2/Python/QNOS-2026/QSSC/hardware/eco/kicad/eco_entropycore.kicad_sch")
-		(date "2026-09-09T16:03:51")
+		(date "2026-09-11T06:16:42")
 		(tool "Eeschema 10.0.6")
 		(sheet
 			(number "1")
@@ -11,8 +11,8 @@
 			(title_block
 				(title "QSSC-ECO EntropyCore")
 				(company "QSSC fork (bartman081523)")
-				(rev "v0.1-m2")
-				(date "2026-09-09")
+				(rev "v0.1-m2a")
+				(date "2026-09-11")
 				(source "eco_entropycore.kicad_sch")
 				(comment
 					(number "1")
@@ -20,19 +20,19 @@
 				)
 				(comment
 					(number "2")
-					(value "Plan: qssc-fork-eco-qrng (M2) - branch fork/eco-qrng")
+					(value "F2: 74HC74 race sampler U8 (RING_A x RING_B) -> DFF_Q on IO21, direct q readout (sim/hdl V2 cross-engine basis)")
 				)
 				(comment
 					(number "3")
-					(value "ERC: benign input-pin-not-driven warnings pinned to ignore in eco_entropycore.kicad_pro")
+					(value "Plan: qssc-fork-eco-qrng (M2) - branch fork/eco-qrng")
 				)
 				(comment
 					(number "4")
-					(value "G6 gate: ERC 0 errors / 0 warnings before PCBWay order")
+					(value "ERC: benign input-pin-not-driven warnings pinned to ignore in eco_entropycore.kicad_pro")
 				)
 				(comment
 					(number "5")
-					(value "")
+					(value "G6 gate: ERC 0 errors / 0 warnings before PCBWay order")
 				)
 				(comment
 					(number "6")
@@ -85,7 +85,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000a5")
+			(tstamps "7e000000-0000-4000-8000-0000000000a6")
 			(units
 				(unit
 					(name "A")
@@ -131,7 +131,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000d5")
+			(tstamps "7e000000-0000-4000-8000-0000000000d6")
 			(units
 				(unit
 					(name "A")
@@ -177,7 +177,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000012c")
+			(tstamps "7e000000-0000-4000-8000-00000000012d")
 			(units
 				(unit
 					(name "A")
@@ -223,7 +223,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000135")
+			(tstamps "7e000000-0000-4000-8000-000000000136")
 			(units
 				(unit
 					(name "A")
@@ -269,7 +269,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001bd")
+			(tstamps "7e000000-0000-4000-8000-0000000001be")
 			(units
 				(unit
 					(name "A")
@@ -315,7 +315,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001c6")
+			(tstamps "7e000000-0000-4000-8000-0000000001c7")
 			(units
 				(unit
 					(name "A")
@@ -361,7 +361,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001cf")
+			(tstamps "7e000000-0000-4000-8000-0000000001d0")
 			(units
 				(unit
 					(name "A")
@@ -407,7 +407,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000263")
+			(tstamps "7e000000-0000-4000-8000-000000000298")
 			(units
 				(unit
 					(name "A")
@@ -453,7 +453,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000013e")
+			(tstamps "7e000000-0000-4000-8000-00000000013f")
 			(units
 				(unit
 					(name "A")
@@ -499,7 +499,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000220")
+			(tstamps "7e000000-0000-4000-8000-000000000255")
 			(units
 				(unit
 					(name "A")
@@ -545,7 +545,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002b7")
+			(tstamps "7e000000-0000-4000-8000-0000000002ec")
 			(units
 				(unit
 					(name "A")
@@ -591,7 +591,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002be")
+			(tstamps "7e000000-0000-4000-8000-0000000002f3")
 			(units
 				(unit
 					(name "A")
@@ -637,7 +637,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000256")
+			(tstamps "7e000000-0000-4000-8000-00000000028b")
 			(units
 				(unit
 					(name "A")
@@ -683,7 +683,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002ec")
+			(tstamps "7e000000-0000-4000-8000-000000000321")
 			(units
 				(unit
 					(name "A")
@@ -729,7 +729,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000e5")
+			(tstamps "7e000000-0000-4000-8000-0000000000e6")
 			(units
 				(unit
 					(name "A")
@@ -775,7 +775,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001d8")
+			(tstamps "7e000000-0000-4000-8000-0000000001d9")
 			(units
 				(unit
 					(name "A")
@@ -821,7 +821,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001e7")
+			(tstamps "7e000000-0000-4000-8000-0000000001e8")
 			(units
 				(unit
 					(name "A")
@@ -867,7 +867,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000206")
+			(tstamps "7e000000-0000-4000-8000-000000000207")
 			(units
 				(unit
 					(name "A")
@@ -913,7 +913,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001fe")
+			(tstamps "7e000000-0000-4000-8000-0000000001ff")
 			(units
 				(unit
 					(name "A")
@@ -959,7 +959,53 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000028b")
+			(tstamps "7e000000-0000-4000-8000-0000000002c0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C21")
+			(value "100n")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(description "Capacitor SMD 0805")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Capacitor SMD 0805")
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "eco_entropycore")
+			)
+			(property
+				(name "Sheetfile")
+				(value "eco_entropycore.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7e000000-0000-4000-8000-00000000024a")
 			(units
 				(unit
 					(name "A")
@@ -1005,7 +1051,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000215")
+			(tstamps "7e000000-0000-4000-8000-000000000216")
 			(units
 				(unit
 					(name "A")
@@ -1051,7 +1097,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001f6")
+			(tstamps "7e000000-0000-4000-8000-0000000001f7")
 			(units
 				(unit
 					(name "A")
@@ -1097,7 +1143,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001ef")
+			(tstamps "7e000000-0000-4000-8000-0000000001f0")
 			(units
 				(unit
 					(name "A")
@@ -1143,7 +1189,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000297")
+			(tstamps "7e000000-0000-4000-8000-0000000002cc")
 			(units
 				(unit
 					(name "A")
@@ -1189,7 +1235,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002fe")
+			(tstamps "7e000000-0000-4000-8000-000000000333")
 			(units
 				(unit
 					(name "A")
@@ -1235,7 +1281,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000ba")
+			(tstamps "7e000000-0000-4000-8000-0000000000bb")
 			(units
 				(unit
 					(name "A")
@@ -1281,7 +1327,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000123")
+			(tstamps "7e000000-0000-4000-8000-000000000124")
 			(units
 				(unit
 					(name "A")
@@ -1327,7 +1373,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000079")
+			(tstamps "7e000000-0000-4000-8000-00000000007a")
 			(units
 				(unit
 					(name "A")
@@ -1388,7 +1434,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000311")
+			(tstamps "7e000000-0000-4000-8000-000000000346")
 			(units
 				(unit
 					(name "A")
@@ -1452,7 +1498,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000032a")
+			(tstamps "7e000000-0000-4000-8000-00000000035f")
 			(units
 				(unit
 					(name "A")
@@ -1516,7 +1562,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000dd")
+			(tstamps "7e000000-0000-4000-8000-0000000000de")
 			(units
 				(unit
 					(name "A")
@@ -1562,7 +1608,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000105")
+			(tstamps "7e000000-0000-4000-8000-000000000106")
 			(units
 				(unit
 					(name "A")
@@ -1608,7 +1654,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000f5")
+			(tstamps "7e000000-0000-4000-8000-0000000000f6")
 			(units
 				(unit
 					(name "A")
@@ -1654,7 +1700,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000010d")
+			(tstamps "7e000000-0000-4000-8000-00000000010e")
 			(units
 				(unit
 					(name "A")
@@ -1700,7 +1746,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000fd")
+			(tstamps "7e000000-0000-4000-8000-0000000000fe")
 			(units
 				(unit
 					(name "A")
@@ -1746,7 +1792,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000095")
+			(tstamps "7e000000-0000-4000-8000-000000000096")
 			(units
 				(unit
 					(name "A")
@@ -1792,7 +1838,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000009c")
+			(tstamps "7e000000-0000-4000-8000-00000000009d")
 			(units
 				(unit
 					(name "A")
@@ -1838,7 +1884,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000020d")
+			(tstamps "7e000000-0000-4000-8000-00000000020e")
 			(units
 				(unit
 					(name "A")
@@ -1884,7 +1930,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000022e")
+			(tstamps "7e000000-0000-4000-8000-000000000263")
 			(units
 				(unit
 					(name "A")
@@ -1930,7 +1976,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000235")
+			(tstamps "7e000000-0000-4000-8000-00000000026a")
 			(units
 				(unit
 					(name "A")
@@ -1976,7 +2022,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000227")
+			(tstamps "7e000000-0000-4000-8000-00000000025c")
 			(units
 				(unit
 					(name "A")
@@ -2022,7 +2068,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002b0")
+			(tstamps "7e000000-0000-4000-8000-0000000002e5")
 			(units
 				(unit
 					(name "A")
@@ -2068,7 +2114,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002d6")
+			(tstamps "7e000000-0000-4000-8000-00000000030b")
 			(units
 				(unit
 					(name "A")
@@ -2114,7 +2160,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002dd")
+			(tstamps "7e000000-0000-4000-8000-000000000312")
 			(units
 				(unit
 					(name "A")
@@ -2160,7 +2206,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002c5")
+			(tstamps "7e000000-0000-4000-8000-0000000002fa")
 			(units
 				(unit
 					(name "A")
@@ -2206,7 +2252,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000024e")
+			(tstamps "7e000000-0000-4000-8000-000000000283")
 			(units
 				(unit
 					(name "A")
@@ -2252,7 +2298,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002e4")
+			(tstamps "7e000000-0000-4000-8000-000000000319")
 			(units
 				(unit
 					(name "A")
@@ -2298,7 +2344,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002f7")
+			(tstamps "7e000000-0000-4000-8000-00000000032c")
 			(units
 				(unit
 					(name "A")
@@ -2344,7 +2390,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000b3")
+			(tstamps "7e000000-0000-4000-8000-0000000000b4")
 			(units
 				(unit
 					(name "A")
@@ -2390,7 +2436,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000011c")
+			(tstamps "7e000000-0000-4000-8000-00000000011d")
 			(units
 				(unit
 					(name "A")
@@ -2436,7 +2482,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000086")
+			(tstamps "7e000000-0000-4000-8000-000000000087")
 			(units
 				(unit
 					(name "A")
@@ -2482,7 +2528,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000008e")
+			(tstamps "7e000000-0000-4000-8000-00000000008f")
 			(units
 				(unit
 					(name "A")
@@ -2528,7 +2574,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000026b")
+			(tstamps "7e000000-0000-4000-8000-0000000002a0")
 			(units
 				(unit
 					(name "A")
@@ -2574,7 +2620,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000272")
+			(tstamps "7e000000-0000-4000-8000-0000000002a7")
 			(units
 				(unit
 					(name "A")
@@ -2620,7 +2666,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000283")
+			(tstamps "7e000000-0000-4000-8000-0000000002b8")
 			(units
 				(unit
 					(name "A")
@@ -2666,7 +2712,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000115")
+			(tstamps "7e000000-0000-4000-8000-000000000116")
 			(units
 				(unit
 					(name "A")
@@ -2712,7 +2758,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000ed")
+			(tstamps "7e000000-0000-4000-8000-0000000000ee")
 			(units
 				(unit
 					(name "A")
@@ -2761,7 +2807,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000025b")
+			(tstamps "7e000000-0000-4000-8000-000000000290")
 			(units
 				(unit
 					(name "A")
@@ -2807,7 +2853,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002f1")
+			(tstamps "7e000000-0000-4000-8000-000000000326")
 			(units
 				(unit
 					(name "A")
@@ -2853,7 +2899,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-000000000290")
+			(tstamps "7e000000-0000-4000-8000-0000000002c5")
 			(units
 				(unit
 					(name "A")
@@ -2899,7 +2945,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001dd")
+			(tstamps "7e000000-0000-4000-8000-0000000001de")
 			(units
 				(unit
 					(name "A")
@@ -2945,7 +2991,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001e1")
+			(tstamps "7e000000-0000-4000-8000-0000000001e2")
 			(units
 				(unit
 					(name "A")
@@ -2991,7 +3037,53 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000021a")
+			(tstamps "7e000000-0000-4000-8000-00000000021b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "TP7")
+			(value "TestPoint")
+			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
+			(description "Test point")
+			(fields
+				(field
+					(name "Footprint") "TestPoint:TestPoint_Pad_D1.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Test point")
+			)
+			(libsource
+				(lib "Connector")
+				(part "TestPoint")
+				(description "test point")
+			)
+			(property
+				(name "Sheetname")
+				(value "eco_entropycore")
+			)
+			(property
+				(name "Sheetfile")
+				(value "eco_entropycore.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7e000000-0000-4000-8000-00000000024f")
 			(units
 				(unit
 					(name "A")
@@ -3034,7 +3126,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000003e")
+			(tstamps "7e000000-0000-4000-8000-00000000003f")
 			(units
 				(unit
 					(name "A")
@@ -3197,7 +3289,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000000c9")
+			(tstamps "7e000000-0000-4000-8000-0000000000ca")
 			(units
 				(unit
 					(name "A")
@@ -3252,7 +3344,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000027b" "7e000000-0000-4000-8000-000000000244")
+			(tstamps "7e000000-0000-4000-8000-0000000002b0" "7e000000-0000-4000-8000-000000000279")
 			(units
 				(unit
 					(name "A")
@@ -3321,7 +3413,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000002ce" "7e000000-0000-4000-8000-0000000002a6")
+			(tstamps "7e000000-0000-4000-8000-000000000303" "7e000000-0000-4000-8000-0000000002db")
 			(units
 				(unit
 					(name "A")
@@ -3390,9 +3482,9 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000014c" "7e000000-0000-4000-8000-000000000153"
-				"7e000000-0000-4000-8000-000000000160" "7e000000-0000-4000-8000-000000000166"
-				"7e000000-0000-4000-8000-00000000015a" "7e000000-0000-4000-8000-000000000145"
+			(tstamps "7e000000-0000-4000-8000-00000000014d" "7e000000-0000-4000-8000-000000000154"
+				"7e000000-0000-4000-8000-00000000015b" "7e000000-0000-4000-8000-000000000161"
+				"7e000000-0000-4000-8000-000000000167" "7e000000-0000-4000-8000-000000000146"
 			)
 			(units
 				(unit
@@ -3494,9 +3586,9 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-00000000018f" "7e000000-0000-4000-8000-000000000174"
-				"7e000000-0000-4000-8000-00000000017b" "7e000000-0000-4000-8000-000000000182"
-				"7e000000-0000-4000-8000-000000000189" "7e000000-0000-4000-8000-00000000016d"
+			(tstamps "7e000000-0000-4000-8000-000000000183" "7e000000-0000-4000-8000-00000000018a"
+				"7e000000-0000-4000-8000-00000000017c" "7e000000-0000-4000-8000-000000000175"
+				"7e000000-0000-4000-8000-000000000190" "7e000000-0000-4000-8000-00000000016e"
 			)
 			(units
 				(unit
@@ -3598,8 +3690,8 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7e000000-0000-4000-8000-0000000001a1" "7e000000-0000-4000-8000-0000000001aa"
-				"7e000000-0000-4000-8000-0000000001b3" "7e000000-0000-4000-8000-000000000198"
+			(tstamps "7e000000-0000-4000-8000-0000000001b4" "7e000000-0000-4000-8000-0000000001ab"
+				"7e000000-0000-4000-8000-0000000001a2" "7e000000-0000-4000-8000-000000000199"
 			)
 			(units
 				(unit
@@ -3655,6 +3747,87 @@
 						)
 						(pin
 							(num "11")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U8")
+			(value "74HC74")
+			(footprint "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm")
+			(description "74HC74 dual D-FF race sampler")
+			(fields
+				(field
+					(name "Footprint") "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "74HC74 dual D-FF race sampler")
+			)
+			(libsource
+				(lib "QSSC")
+				(part "74HC74")
+				(description "74HC74 dual D-FF, async PRE/CLR active low (1=CLR1 2=D1 3=CLK1 4=PRE1 5=Q1 6=Q1n), SOIC-14")
+			)
+			(property
+				(name "Sheetname")
+				(value "eco_entropycore")
+			)
+			(property
+				(name "Sheetfile")
+				(value "eco_entropycore.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7e000000-0000-4000-8000-00000000023d" "7e000000-0000-4000-8000-00000000022a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+				(unit
+					(name "B")
+					(pins
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "8")
 						)
 					)
 				)
@@ -3981,6 +4154,86 @@
 				(pin
 					(num "13")
 					(name "A")
+					(type "input")
+				)
+			)
+		)
+		(libpart
+			(lib "QSSC")
+			(part "74HC74")
+			(description "74HC74 dual D-FF, async PRE/CLR active low (1=CLR1 2=D1 3=CLK1 4=PRE1 5=Q1 6=Q1n), SOIC-14")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "74HC74")
+				(field
+					(name "Footprint") "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "74HC74 dual D-FF, async PRE/CLR active low (1=CLR1 2=D1 3=CLK1 4=PRE1 5=Q1 6=Q1n), SOIC-14")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1CLR")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "1D")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "1CLK")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "1PRE")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "1Q")
+					(type "output")
+				)
+				(pin
+					(num "6")
+					(name "1Qn")
+					(type "output")
+				)
+				(pin
+					(num "8")
+					(name "2Qn")
+					(type "output")
+				)
+				(pin
+					(num "9")
+					(name "2Q")
+					(type "output")
+				)
+				(pin
+					(num "10")
+					(name "2PRE")
+					(type "input")
+				)
+				(pin
+					(num "11")
+					(name "2CLK")
+					(type "input")
+				)
+				(pin
+					(num "12")
+					(name "2D")
+					(type "input")
+				)
+				(pin
+					(num "13")
+					(name "2CLR")
 					(type "input")
 				)
 			)
@@ -4630,6 +4883,29 @@
 		)
 		(net
 			(code "6")
+			(name "/DFF_Q")
+			(class "Default")
+			(node
+				(ref "TP7")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "23")
+				(pinfunction "IO21_23")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U8")
+				(pin "5")
+				(pinfunction "1Q_5")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "7")
 			(name "/EN")
 			(class "Default")
 			(node
@@ -4662,7 +4938,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "8")
 			(name "/IO3")
 			(class "Default")
 			(node
@@ -4678,7 +4954,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "9")
 			(name "/IO45")
 			(class "Default")
 			(node
@@ -4694,7 +4970,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "/IO46")
 			(class "Default")
 			(node
@@ -4710,7 +4986,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "/LED_A")
 			(class "Default")
 			(node
@@ -4726,7 +5002,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "/LED_S3")
 			(class "Default")
 			(node
@@ -4742,7 +5018,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "/M1")
 			(class "Default")
 			(node
@@ -4764,7 +5040,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "/PUMP_CLK")
 			(class "Default")
 			(node
@@ -4786,7 +5062,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "/PWRLED")
 			(class "Default")
 			(node
@@ -4802,7 +5078,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "/R1A")
 			(class "Default")
 			(node
@@ -4819,7 +5095,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
 			(name "/R1B")
 			(class "Default")
 			(node
@@ -4836,7 +5112,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "18")
 			(name "/R2A")
 			(class "Default")
 			(node
@@ -4853,7 +5129,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "19")
 			(name "/R2B")
 			(class "Default")
 			(node
@@ -4870,7 +5146,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "20")
 			(name "/R2C")
 			(class "Default")
 			(node
@@ -4887,7 +5163,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "21")
 			(name "/R2D")
 			(class "Default")
 			(node
@@ -4904,7 +5180,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "22")
 			(name "/RING_A")
 			(class "Default")
 			(node
@@ -4931,9 +5207,15 @@
 				(pinfunction "A_1")
 				(pintype "input")
 			)
+			(node
+				(ref "U8")
+				(pin "2")
+				(pinfunction "1D_2")
+				(pintype "input")
+			)
 		)
 		(net
-			(code "22")
+			(code "23")
 			(name "/RING_B")
 			(class "Default")
 			(node
@@ -4966,9 +5248,15 @@
 				(pinfunction "B_2")
 				(pintype "input")
 			)
+			(node
+				(ref "U8")
+				(pin "3")
+				(pinfunction "1CLK_3")
+				(pintype "input")
+			)
 		)
 		(net
-			(code "23")
+			(code "24")
 			(name "/RXD0")
 			(class "Default")
 			(node
@@ -4985,7 +5273,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "25")
 			(name "/S1_XOR")
 			(class "Default")
 			(node
@@ -5008,7 +5296,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "26")
 			(name "/S2AMP")
 			(class "Default")
 			(node
@@ -5035,7 +5323,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "27")
 			(name "/S2FB")
 			(class "Default")
 			(node
@@ -5056,7 +5344,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "28")
 			(name "/S2IN")
 			(class "Default")
 			(node
@@ -5077,7 +5365,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "29")
 			(name "/S3FB")
 			(class "Default")
 			(node
@@ -5098,7 +5386,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "30")
 			(name "/S3IN2")
 			(class "Default")
 			(node
@@ -5119,7 +5407,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "31")
 			(name "/S3OUT")
 			(class "Default")
 			(node
@@ -5140,7 +5428,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "32")
 			(name "/S3TIA")
 			(class "Default")
 			(node
@@ -5172,7 +5460,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "33")
 			(name "/STLED_A")
 			(class "Default")
 			(node
@@ -5188,7 +5476,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "34")
 			(name "/ST_LED")
 			(class "Default")
 			(node
@@ -5204,7 +5492,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "35")
 			(name "/TIA_IN")
 			(class "Default")
 			(node
@@ -5231,7 +5519,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "36")
 			(name "/TXD0")
 			(class "Default")
 			(node
@@ -5248,7 +5536,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "37")
 			(name "/USBDM")
 			(class "Default")
 			(node
@@ -5264,7 +5552,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "38")
 			(name "/USBDM2")
 			(class "Default")
 			(node
@@ -5280,7 +5568,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "39")
 			(name "/USBDP")
 			(class "Default")
 			(node
@@ -5296,7 +5584,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "40")
 			(name "/USBDP2")
 			(class "Default")
 			(node
@@ -5312,7 +5600,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "41")
 			(name "/VPUMP")
 			(class "Default")
 			(node
@@ -5344,7 +5632,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "42")
 			(name "/VREF")
 			(class "Default")
 			(node
@@ -5397,7 +5685,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "43")
 			(name "/VREFB")
 			(class "Default")
 			(node
@@ -5419,7 +5707,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "44")
 			(name "/VREFD")
 			(class "Default")
 			(node
@@ -5440,7 +5728,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "45")
 			(name "/ZN")
 			(class "Default")
 			(node
@@ -5461,7 +5749,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "46")
 			(name "3V3")
 			(class "Default")
 			(node
@@ -5471,6 +5759,11 @@
 			)
 			(node
 				(ref "C2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C21")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -5582,9 +5875,33 @@
 				(pinfunction "V+_8")
 				(pintype "power_in")
 			)
+			(node
+				(ref "U8")
+				(pin "1")
+				(pinfunction "1CLR_1")
+				(pintype "input")
+			)
+			(node
+				(ref "U8")
+				(pin "10")
+				(pinfunction "2PRE_10")
+				(pintype "input")
+			)
+			(node
+				(ref "U8")
+				(pin "13")
+				(pinfunction "2CLR_13")
+				(pintype "input")
+			)
+			(node
+				(ref "U8")
+				(pin "4")
+				(pinfunction "1PRE_4")
+				(pintype "input")
+			)
 		)
 		(net
-			(code "46")
+			(code "47")
 			(name "GND")
 			(class "Default")
 			(node
@@ -5629,6 +5946,11 @@
 			)
 			(node
 				(ref "C20")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C21")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -5854,9 +6176,21 @@
 				(pinfunction "A_9")
 				(pintype "input")
 			)
+			(node
+				(ref "U8")
+				(pin "11")
+				(pinfunction "2CLK_11")
+				(pintype "input")
+			)
+			(node
+				(ref "U8")
+				(pin "12")
+				(pinfunction "2D_12")
+				(pintype "input")
+			)
 		)
 		(net
-			(code "47")
+			(code "48")
 			(name "VBUS")
 			(class "Default")
 			(node
@@ -5890,7 +6224,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "49")
 			(name "unconnected-(U1-IO6-Pad6)")
 			(class "Default")
 			(node
@@ -5901,7 +6235,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "50")
 			(name "unconnected-(U1-IO7-Pad7)")
 			(class "Default")
 			(node
@@ -5912,7 +6246,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "51")
 			(name "unconnected-(U1-IO8-Pad12)")
 			(class "Default")
 			(node
@@ -5923,7 +6257,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "52")
 			(name "unconnected-(U1-IO9-Pad17)")
 			(class "Default")
 			(node
@@ -5934,7 +6268,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "53")
 			(name "unconnected-(U1-IO10-Pad18)")
 			(class "Default")
 			(node
@@ -5945,7 +6279,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "54")
 			(name "unconnected-(U1-IO11-Pad19)")
 			(class "Default")
 			(node
@@ -5956,7 +6290,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "55")
 			(name "unconnected-(U1-IO12-Pad20)")
 			(class "Default")
 			(node
@@ -5967,7 +6301,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "56")
 			(name "unconnected-(U1-IO13-Pad21)")
 			(class "Default")
 			(node
@@ -5978,7 +6312,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "57")
 			(name "unconnected-(U1-IO14-Pad22)")
 			(class "Default")
 			(node
@@ -5989,7 +6323,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "unconnected-(U1-IO15-Pad8)")
 			(class "Default")
 			(node
@@ -6000,7 +6334,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "unconnected-(U1-IO16-Pad9)")
 			(class "Default")
 			(node
@@ -6011,7 +6345,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "unconnected-(U1-IO17-Pad10)")
 			(class "Default")
 			(node
@@ -6022,24 +6356,13 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "unconnected-(U1-IO18-Pad11)")
 			(class "Default")
 			(node
 				(ref "U1")
 				(pin "11")
 				(pinfunction "IO18_11")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "61")
-			(name "unconnected-(U1-IO21-Pad23)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "23")
-				(pinfunction "IO21_23")
 				(pintype "bidirectional+no_connect")
 			)
 		)
@@ -6216,6 +6539,39 @@
 				(ref "U7")
 				(pin "11")
 				(pinfunction "Y_11")
+				(pintype "output+no_connect")
+			)
+		)
+		(net
+			(code "78")
+			(name "unconnected-(U8A-1Qn-Pad6)")
+			(class "Default")
+			(node
+				(ref "U8")
+				(pin "6")
+				(pinfunction "1Qn_6")
+				(pintype "output+no_connect")
+			)
+		)
+		(net
+			(code "79")
+			(name "unconnected-(U8B-2Q-Pad9)")
+			(class "Default")
+			(node
+				(ref "U8")
+				(pin "9")
+				(pinfunction "2Q_9")
+				(pintype "output+no_connect")
+			)
+		)
+		(net
+			(code "80")
+			(name "unconnected-(U8B-2Qn-Pad8)")
+			(class "Default")
+			(node
+				(ref "U8")
+				(pin "8")
+				(pinfunction "2Qn_8")
 				(pintype "output+no_connect")
 			)
 		)

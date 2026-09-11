@@ -116,6 +116,17 @@ IC_GEO = {
         4: {"12": (-12.70,  2.54, 0), "13": (-12.70, -2.54, 0),
             "11": (12.70, 0.0, 180)},
     },
+    # TI SCLS094F §5: 1=1CLRbar 2=1D 3=1CLK 4=1PREbar 5=1Q 6=1Qbar;
+    # unit 2: 13=2CLRbar 12=2D 11=2CLK 10=2PREbar 9=2Q 8=2Qbar.
+    # GND (7) / VCC (14) not drawn, same convention as 74HC04/74HC86.
+    "QSSC:74HC74": {
+        1: {"1": (-12.70, -3.81, 0), "2": (-12.70, -1.27, 0),
+            "3": (-12.70,  1.27, 0), "4": (-12.70,  3.81, 0),
+            "5": ( 12.70,  2.54, 180), "6": ( 12.70, -2.54, 180)},
+        2: {"13": (-12.70, -3.81, 0), "12": (-12.70, -1.27, 0),
+            "11": (-12.70,  1.27, 0), "10": (-12.70,  3.81, 0),
+            "9": (  12.70,  2.54, 180), "8": (  12.70, -2.54, 180)},
+    },
     "QSSC:ME6211": {
         1: {"1": (-10.16,  5.08, 0), "2": (10.16, -5.08, 180),
             "3": (-10.16, -5.08, 0), "4": (10.16,  0.00, 180),
@@ -651,6 +662,39 @@ def build_lib():
         a(_pin("input", -12.7, 2.54, 0, 7.62, "A", an))
         a(_pin("input", -12.7, -2.54, 0, 7.62, "B", bn))
         a(_pin("output", 12.7, 0, 180, 5.08, "Y", yn))
+        a('\t\t\t)')
+    a('\t\t)')
+
+    # ---- QSSC:74HC74 (2 D-FFs, no power unit) ---------------------------------
+    # Pinout per TI SCLS094F §5; GND (7) / VCC (14) not drawn.  ASCII pin
+    # names, active-low pins noted in the Description.
+    a('\t\t(symbol "QSSC:74HC74" (pin_names (offset 0.508))')
+    a('\t\t\t(exclude_from_sim no) (in_bom yes) (on_board yes)')
+    a('\t\t\t(property "Reference" "U" (at 0 7.62 0) (effects '
+      '(font (size 1.27 1.27))))')
+    a('\t\t\t(property "Value" "74HC74" (at 0 -7.62 0) (effects '
+      '(font (size 1.27 1.27))))')
+    a('\t\t\t(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm" '
+      f'(at 0 0 0) {_FP})')
+    a(f'\t\t\t(property "Datasheet" "~" (at 0 0 0) {_FP})')
+    a('\t\t\t(property "Description" "74HC74 dual D-FF, async PRE/CLR '
+      'active low (1=CLR1 2=D1 3=CLK1 4=PRE1 5=Q1 6=Q1n), SOIC-14" '
+      f'(at 0 0 0) {_FP})')
+    ff_body = (
+        '\t\t\t\t(rectangle (start -5.08 5.08) (end 5.08 -5.08)\n'
+        '\t\t\t\t\t(stroke (width 0.254) (type default)) '
+        '(fill (type background)))')
+    ff_units = (("1", "1", "1CLR", "1D", "1CLK", "1PRE", "1Q", "1Qn"),
+                ("2", "2", "2CLR", "2D", "2CLK", "2PRE", "2Q", "2Qn"))
+    for unit, un, clr, d, clk, pre, q, qn in ff_units:
+        a(f'\t\t\t(symbol "74HC74_{unit}_1"')
+        a(ff_body)
+        a(_pin("input", -12.7,  3.81, 0, 7.62, pre, {"1": "4", "2": "10"}[un]))
+        a(_pin("input", -12.7,  1.27, 0, 7.62, clk, {"1": "3", "2": "11"}[un]))
+        a(_pin("input", -12.7, -1.27, 0, 7.62, d,   {"1": "2", "2": "12"}[un]))
+        a(_pin("input", -12.7, -3.81, 0, 7.62, clr, {"1": "1", "2": "13"}[un]))
+        a(_pin("output", 12.7,  2.54, 180, 7.62, q,  {"1": "5", "2": "9"}[un]))
+        a(_pin("output", 12.7, -2.54, 180, 7.62, qn, {"1": "6", "2": "8"}[un]))
         a('\t\t\t)')
     a('\t\t)')
 

@@ -23,6 +23,7 @@ from eco_u1 import u1_symbol
 from eco_zone_mcu import mcu_zone
 from eco_zone_power import ldo_zone, power_zone
 from eco_zone_s1 import pump_zone, s1_zone
+from eco_zone_dff import dff_zone
 from eco_zone_s2 import s2_zone
 from eco_zone_s3 import headers_zone, s3_zone
 
@@ -42,7 +43,7 @@ def build_sheet():
     root = E.uid()
     assert root == E.root_uuid(), f"first uid must be the root, got {root}"
     zones = [u1_symbol(), power_zone(), ldo_zone(), mcu_zone(), s1_zone(),
-             pump_zone(), s2_zone(), s3_zone(), headers_zone()]
+             pump_zone(), dff_zone(), s2_zone(), s3_zone(), headers_zone()]
     titles = "".join(
         E.text(t, x, y, size, bold) for (t, x, y, size, bold) in ZONE_TITLES)
     notes = "".join(
@@ -77,7 +78,7 @@ def check_nets():
     for net, pins in sorted(E.NET_PINS.items()):
         assert len(pins) >= 2, f"net {net} has only {pins}"
     assert "PGND" not in E.NET_PINS, "PGND is not a real net here"
-    assert len(E.PARTS) == 70, f"expected 70 parts, got {len(E.PARTS)}"
+    assert len(E.PARTS) == 73, f"expected 73 parts, got {len(E.PARTS)}"
 
 
 def check_geometry():
