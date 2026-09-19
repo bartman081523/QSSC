@@ -10,6 +10,8 @@ sim/qucs/_build/*.log
 # kicad/eco_entropycore.kicad_pcb with kicad-cli pcb export gerbers/drill/pos.
 !kicad/gerbers/*.drl
 !kicad/gerbers/*.gbr
+!kicad/gerbers/*.gbo
+!kicad/gerbers/*.gto
 
 # Project-local footprint-lib table (the root rules ignore fp-lib-table
 # globally); the trimmed libs/ snapshot it points at is committed beside it.
