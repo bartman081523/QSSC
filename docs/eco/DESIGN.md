@@ -8,7 +8,7 @@ record: plan `qssc-fork-eco-qrng` (2026-09-09, written during the
 fork-pivot era — the tree now lives on the `hardware/eco` branch),
 Denkmodus SciMind4SystemicRigorMind.
 
-## Status (M1 complete, M2a schematic + sim complete, M2b in progress — 2026-09-19)
+## Status (M1 complete, M2a schematic + sim complete, M2b layout at the 2-layer ceiling — 2026-09-19)
 
 | Item | State |
 |------|-------|
@@ -16,7 +16,7 @@ Denkmodus SciMind4SystemicRigorMind.
 | M1 firmware MVP on ESP32-S3 devkit (S4-only) | **done, verified on hardware** |
 | M2a KiCad schematic + ERC | **done — 0 errors / 0 warnings** (see below) |
 | M2a pre-bring-up simulation suite | **done — finding F1 folded back into the schematic; cross-engine legs V1/V2 (iverilog) + V3 (qucsator) done** (see `SIMULATION.md`) |
-| M2b PCB layout, DRC, Gerbers + PCBWay order | **in progress** — partially routed (37 unconnected items on 5 nets: 3V3, RING_A, ADC_S2, S2AMP, GND); 11 silk/text-class DRC findings, no electrical violations; fab-package snapshot committed (`kicad/gerbers/`); PCBWay order open |
+| M2b PCB layout, DRC, Gerbers + PCBWay order | **layout at the documented 2-layer router ceiling** — 43/47 nets routed (router runs 37–41); open nets 3V3, ADC_S2, RING_A, S2AMP plus 2 GND zone items = 37 unconnected items, the recorded ceiling class; 11 silk/text-class findings, no electrical violations; fab package committed (`kicad/gerbers/`); PCBWay order + 4-layer-v0.2 recommendation open (user decision) |
 | M3 bring-up characterization (G1, G4) | open |
 | M4 audit/API parity + full G3 | open |
 | M5 ququint monitor + research demo | open |
@@ -140,7 +140,7 @@ SHA-256 (mbedtls, bundled with the Arduino core), 48 debiased bytes in →
 | G3 | ≥ 1 Mbit conditioned output passes monobit/runs/autocorrelation/Maurer + χ² | preview-level stats ok (M1); full suite open (M4) |
 | G4 | S3 noise-vs-current exponent 0.5 ± 0.1 | open (M3); sim: with R14 1M0 the shot term carries 0.88 of the output variance at nominal coupling — measurable |
 | G5 | kept ≤ raw/2 checkable from the reply | **PASS on-device** (M1) |
-| G6 | KiCad DRC/ERC 0/0, BOM ≤ €15, hand-solderable, Gerbers+CPL | **ERC 0/0 done** (M2a); DRC: no electrical violations, 11 silk/text findings, routing open (M2b in progress — fab-package snapshot committed), BOM ≈ €9.50 |
+| G6 | KiCad DRC/ERC 0/0, BOM ≤ €15, hand-solderable, Gerbers+CPL | **ERC 0/0 done** (M2a); DRC: no electrical violations, 11 silk/text findings, 37 unconnected items = documented 2-layer ceiling (M2b, fab package committed); PCBWay order open, BOM ≈ €9.50 |
 
 ## Honesty register (what this is NOT)
 

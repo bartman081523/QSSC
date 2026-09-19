@@ -36,7 +36,7 @@ every named net matches the intended node list (e.g. GND 48, 3V3 22,
 VBUS 5, /USBDM, /USBDM2, /USBDP, /USBDP2, /CC1, /CC2), 47 connected nets +
 30 deliberately unconnected pins.
 
-## Board layout (60 × 45 mm, 2-layer, HASL) — in progress (M2b)
+## Board layout (60 × 45 mm, 2-layer, HASL) — M2b: 2-layer router ceiling
 
 - ESP32-S3-WROOM-1 module (castellated pads, native USB-OTG — no UART bridge
   needed on the production board; the devkit's CH343 is a dev-only convenience).
@@ -55,7 +55,9 @@ maps, `pos.csv`) is committed in this tree, regenerated from
 
 Status: schematic done (M2a, incl. the simulation-driven change `R14` 1M0
 and the U8 74HC74 sampler — see `sim/` and `docs/eco/SIMULATION.md`), PCB
-layout in progress (M2b: partially routed — 3V3, RING_A, ADC_S2, S2AMP,
-GND still open; 11 silk/text-class DRC findings, no electrical
-violations). Firmware MVP runs on any ESP32-S3 devkit in the meantime —
-see `firmware/eco/`.
+layout done to the documented 2-layer router ceiling (M2b, router runs
+37–41: 43/47 nets routed; open nets 3V3, ADC_S2, RING_A, S2AMP plus 2 GND
+zone items = 37 unconnected; 11 silk/text-class DRC findings, no
+electrical violations; fab package committed). Open: the PCBWay order and
+the 4-layer-v0.2 recommendation (user decision). Firmware MVP runs on any
+ESP32-S3 devkit in the meantime — see `firmware/eco/`.
