@@ -1,0 +1,365 @@
+{
+  "grade": "sim_hdl v1 (iverilog cross-engine, generated testbenches)",
+  "pre_registered": {
+    "reference": "s1_results.json @ commit d576511 (numpy MC, pre-committed)",
+    "gate_ms": 10.0,
+    "configs": [
+      {
+        "name": "c50",
+        "sigma_c_ps": 50.0,
+        "n_gates": 500,
+        "seed": 4242
+      },
+      {
+        "name": "c20",
+        "sigma_c_ps": 20.0,
+        "n_gates": 500,
+        "seed": 4243
+      },
+      {
+        "name": "c10",
+        "sigma_c_ps": 10.0,
+        "n_gates": 500,
+        "seed": 4244
+      },
+      {
+        "name": "c5",
+        "sigma_c_ps": 5.0,
+        "n_gates": 500,
+        "seed": 4246
+      },
+      {
+        "name": "c50s",
+        "sigma_c_ps": 50.0,
+        "n_gates": 500,
+        "seed": 4245,
+        "tpd_spread": 0.25
+      }
+    ],
+    "baseline_n_gates": 12,
+    "checks": {
+      "count_rate_low_rel": 0.8,
+      "p1_parity_abs": 0.25,
+      "jitter_var_ratio_min": 2.0,
+      "h_inf_max_bit": 1.0
+    },
+    "sigma_n_band": null,
+    "n_coinc_per_gate": "gate_t / 165 ns (exactly commensurate 5:3 only)",
+    "predicted_reduction_ratio": 0.5448623679425842,
+    "falsifier": "a config whose (p1, h_inf) cannot be reconciled with the numpy reference within the p1_parity_abs band AND survives the deck-bug audit -> unattributed cross-engine discordance; sigma_N discordance is attributed via the deterministic-beat alias + drift-recovery columns, and > 2x unexplained = ElectronicEngineeringMind falsifier",
+    "sigma_diff_formula": "sqrt(f_A^3 + f_B^3) * sigma_c * sqrt(T)"
+  },
+  "configs": [
+    {
+      "config": {
+        "name": "c50",
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4242,
+        "tpd_spread": 0.0
+      },
+      "baseline_sigma0": {
+        "n_gates": 12,
+        "mean_count": 169697.08333333334,
+        "sigma_n_emp": 0.5149286505444373,
+        "p1": 0.75,
+        "h_inf_bit": 0.4150374992788438,
+        "lag1_corr": 0.240562612162344
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 173548.822,
+        "sigma_n_emp": 341.6336948823373,
+        "p1": 0.462,
+        "h_inf_bit": 0.8943219221054628,
+        "lag1_corr": 0.04887898171480263
+      },
+      "wall_s": 580.7,
+      "attribution": {
+        "sigma_diff_two_ring": 0.3252,
+        "n_coinc_per_gate": 60606,
+        "p_rec_recovery": 0.0636,
+        "sigma_rec_iid_FALSIFIED": 60.06,
+        "reduction_ratio_vs_single_osc": 0.545
+      },
+      "python_ref": {
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "sigma_n_counts": 0.597,
+        "p1": 0.391,
+        "h_inf_per_bit": 0.714,
+        "h_inf_rate_bps": 71.4,
+        "lag1_corr": 0.003
+      },
+      "checks": [
+        {
+          "name": "count rate within [0.8 x baseline, f_total * T]",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "p1 parity with numpy reference (|dp1| <= 0.25)",
+          "pass": true
+        },
+        {
+          "name": "jitter dominates gate-count variance (sigma_N >= 2.0 x baseline)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "c20",
+        "sigma_c_ps": 20.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4243,
+        "tpd_spread": 0.0
+      },
+      "baseline_sigma0": {
+        "n_gates": 12,
+        "mean_count": 169697.08333333334,
+        "sigma_n_emp": 0.5149286505444373,
+        "p1": 0.75,
+        "h_inf_bit": 0.4150374992788438,
+        "lag1_corr": 0.240562612162344
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 173469.286,
+        "sigma_n_emp": 808.5568530246629,
+        "p1": 0.494,
+        "h_inf_bit": 0.982790709967777,
+        "lag1_corr": -0.010218837366239311
+      },
+      "wall_s": 565.5,
+      "attribution": {
+        "sigma_diff_two_ring": 0.1301,
+        "n_coinc_per_gate": 60606,
+        "p_rec_recovery": 0.0622,
+        "sigma_rec_iid_FALSIFIED": 59.48,
+        "reduction_ratio_vs_single_osc": 0.545
+      },
+      "python_ref": {
+        "sigma_c_ps": 20.0,
+        "gate_ms": 10.0,
+        "sigma_n_counts": 0.239,
+        "p1": 0.037,
+        "h_inf_per_bit": 0.054,
+        "h_inf_rate_bps": 5.4,
+        "lag1_corr": -0.0
+      },
+      "checks": [
+        {
+          "name": "count rate within [0.8 x baseline, f_total * T]",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "p1 parity with numpy reference (|dp1| <= 0.25)",
+          "pass": false
+        },
+        {
+          "name": "jitter dominates gate-count variance (sigma_N >= 2.0 x baseline)",
+          "pass": true
+        }
+      ],
+      "all_pass": false
+    },
+    {
+      "config": {
+        "name": "c10",
+        "sigma_c_ps": 10.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4244,
+        "tpd_spread": 0.0
+      },
+      "baseline_sigma0": {
+        "n_gates": 12,
+        "mean_count": 169697.08333333334,
+        "sigma_n_emp": 0.5149286505444373,
+        "p1": 0.75,
+        "h_inf_bit": 0.4150374992788438,
+        "lag1_corr": 0.240562612162344
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 173543.918,
+        "sigma_n_emp": 1605.1194136075608,
+        "p1": 0.538,
+        "h_inf_bit": 0.8943219221054628,
+        "lag1_corr": -0.023664146798475134
+      },
+      "wall_s": 560.5,
+      "attribution": {
+        "sigma_diff_two_ring": 0.065,
+        "n_coinc_per_gate": 60606,
+        "p_rec_recovery": 0.0635,
+        "sigma_rec_iid_FALSIFIED": 60.02,
+        "reduction_ratio_vs_single_osc": 0.545
+      },
+      "python_ref": {
+        "sigma_c_ps": 10.0,
+        "gate_ms": 10.0,
+        "sigma_n_counts": 0.119,
+        "p1": 0.0,
+        "h_inf_per_bit": 0.0,
+        "h_inf_rate_bps": 0.0,
+        "lag1_corr": -0.0
+      },
+      "checks": [
+        {
+          "name": "count rate within [0.8 x baseline, f_total * T]",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "p1 parity with numpy reference (|dp1| <= 0.25)",
+          "pass": false
+        },
+        {
+          "name": "jitter dominates gate-count variance (sigma_N >= 2.0 x baseline)",
+          "pass": true
+        }
+      ],
+      "all_pass": false
+    },
+    {
+      "config": {
+        "name": "c5",
+        "sigma_c_ps": 5.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4246,
+        "tpd_spread": 0.0
+      },
+      "baseline_sigma0": {
+        "n_gates": 12,
+        "mean_count": 169697.08333333334,
+        "sigma_n_emp": 0.5149286505444373,
+        "p1": 0.75,
+        "h_inf_bit": 0.4150374992788438,
+        "lag1_corr": 0.240562612162344
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 173465.12,
+        "sigma_n_emp": 2756.520835370497,
+        "p1": 0.5,
+        "h_inf_bit": 1.0,
+        "lag1_corr": -0.010024096385542214
+      },
+      "wall_s": 558.1,
+      "attribution": {
+        "sigma_diff_two_ring": 0.0325,
+        "n_coinc_per_gate": 60606,
+        "p_rec_recovery": 0.0622,
+        "sigma_rec_iid_FALSIFIED": 59.45,
+        "reduction_ratio_vs_single_osc": 0.545
+      },
+      "python_ref": {
+        "sigma_c_ps": 5.0,
+        "gate_ms": 10.0,
+        "sigma_n_counts": 0.06,
+        "p1": 0.0,
+        "h_inf_per_bit": -0.0,
+        "h_inf_rate_bps": -0.0,
+        "lag1_corr": 0.0
+      },
+      "checks": [
+        {
+          "name": "count rate within [0.8 x baseline, f_total * T]",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "p1 parity with numpy reference (|dp1| <= 0.25)",
+          "pass": false
+        },
+        {
+          "name": "jitter dominates gate-count variance (sigma_N >= 2.0 x baseline)",
+          "pass": true
+        }
+      ],
+      "all_pass": false
+    },
+    {
+      "config": {
+        "name": "c50s",
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4245,
+        "tpd_spread": 0.25
+      },
+      "baseline_sigma0": {
+        "n_gates": 12,
+        "mean_count": 192042.16666666666,
+        "sigma_n_emp": 27.95721839894056,
+        "p1": 0.5,
+        "h_inf_bit": 1.0,
+        "lag1_corr": -0.26666666666666666
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 192046.456,
+        "sigma_n_emp": 40.971519312683284,
+        "p1": 0.508,
+        "h_inf_bit": 0.9770995978899212,
+        "lag1_corr": -0.01021883736623931
+      },
+      "wall_s": 618.3,
+      "attribution": {
+        "sigma_diff_two_ring": 0.3252,
+        "n_coinc_per_gate": 0,
+        "p_rec_recovery": 0.0,
+        "sigma_rec_iid_FALSIFIED": 0.0,
+        "reduction_ratio_vs_single_osc": 0.545
+      },
+      "python_ref": {
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "sigma_n_counts": 0.597,
+        "p1": 0.391,
+        "h_inf_per_bit": 0.714,
+        "h_inf_rate_bps": 71.4,
+        "lag1_corr": 0.003
+      },
+      "checks": [
+        {
+          "name": "count rate within [0.8 x baseline, f_total * T]",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "p1 parity with numpy reference (|dp1| <= 0.25)",
+          "pass": true
+        },
+        {
+          "name": "jitter dominates gate-count variance (sigma_N >= 2.0 x baseline)",
+          "pass": false
+        }
+      ],
+      "all_pass": false
+    }
+  ],
+  "note": "all_pass here is model self-consistency under the pre-registered bands, NOT a hardware go/no-go; the attribution columns carry the cross-engine finding."
+}

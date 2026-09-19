@@ -1,0 +1,305 @@
+{
+  "grade": "sim_dff v2 (iverilog 74HC74 DFF race-window MC)",
+  "pre_registered": {
+    "reference": "sim_s1.py dff_alternative_estimate_bps = 758264 @ commit d576511; ring/estimator parity with sim_hdl v2 (29bda47)",
+    "gate_ms": 10.0,
+    "configs": [
+      {
+        "name": "ap11_j50",
+        "ap_fs": 11010000.0,
+        "sigma_c_ps": 50.0,
+        "n_gates": 500,
+        "seed": 4252
+      },
+      {
+        "name": "ap1n_j50",
+        "ap_fs": 1000000.0,
+        "sigma_c_ps": 50.0,
+        "n_gates": 500,
+        "seed": 4253
+      },
+      {
+        "name": "ap100p_j50",
+        "ap_fs": 100000.0,
+        "sigma_c_ps": 50.0,
+        "n_gates": 500,
+        "seed": 4254
+      },
+      {
+        "name": "ap11_j0",
+        "ap_fs": 11010000.0,
+        "sigma_c_ps": 0.0,
+        "n_gates": 500,
+        "seed": 4255
+      },
+      {
+        "name": "ap1n_j0",
+        "ap_fs": 1000000.0,
+        "sigma_c_ps": 0.0,
+        "n_gates": 500,
+        "seed": 4256
+      }
+    ],
+    "baseline_n_gates": 12,
+    "checks": {
+      "race_rate_band": [
+        0.5,
+        2.0
+      ],
+      "h_inf_max_bit": 1.0,
+      "q_rate_band_rel_f_b": [
+        0.1,
+        0.45
+      ]
+    },
+    "race_rate_formula": "sigma_c > 0: min(1, 2*AP*2*F_A)*F_B (smeared, v1-confirmed within 3%); sigma_c = 0 (v2, measured step): AP<=11ns -> 0 (deck: exact coincidences never race), AP>11ns -> 2/3*F_B",
+    "falsifier": "a config whose (race rate, p1, h_inf) cannot be reconciled with {AP = 0 baseline pattern + geometric race model} within the bands above AND survives the deck-bug audit -> unattributed cross-engine discordance"
+  },
+  "configs": [
+    {
+      "config": {
+        "name": "ap11_j50",
+        "ap_fs": 11010000.0,
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4252
+      },
+      "baseline_ap0": {
+        "n_gates": 12,
+        "mean_count": 30303.083333333332,
+        "sigma_n_emp": 0.2886751345948129,
+        "p1": 0.9166666666666666,
+        "h_inf_bit": 0.12553088208385899,
+        "lag1_corr": -0.10000000000000002,
+        "race_per_gate": 0.0
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 22745.076,
+        "sigma_n_emp": 73.86150057054803,
+        "p1": 0.512,
+        "h_inf_bit": 0.965784284662087,
+        "lag1_corr": -0.04669367045214254,
+        "race_per_gate": 60661.986
+      },
+      "wall_s": 480.4,
+      "attribution": {
+        "race_rate_geometric_per_gate": 60661,
+        "race_bit_rate_bps_h_inf": 97,
+        "sim_s1_dff_estimate_bps": 758264.0
+      },
+      "checks": [
+        {
+          "name": "race rate within [0.5, 2.0]x of geometric model (60661/gate)",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "q rising-edge rate within [0.1, 0.5] x F_B",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "ap1n_j50",
+        "ap_fs": 1000000.0,
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4253
+      },
+      "baseline_ap0": {
+        "n_gates": 12,
+        "mean_count": 30303.083333333332,
+        "sigma_n_emp": 0.2886751345948129,
+        "p1": 0.9166666666666666,
+        "h_inf_bit": 0.12553088208385899,
+        "lag1_corr": -0.10000000000000002,
+        "race_per_gate": 0.0
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 30303.022,
+        "sigma_n_emp": 0.5675916847887067,
+        "p1": 0.678,
+        "h_inf_bit": 0.5606428215257431,
+        "lag1_corr": 0.0769387547851035,
+        "race_per_gate": 5362.958
+      },
+      "wall_s": 482.5,
+      "attribution": {
+        "race_rate_geometric_per_gate": 5510,
+        "race_bit_rate_bps_h_inf": 56,
+        "sim_s1_dff_estimate_bps": 758264.0
+      },
+      "checks": [
+        {
+          "name": "race rate within [0.5, 2.0]x of geometric model (5510/gate)",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "q rising-edge rate within [0.1, 0.5] x F_B",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "ap100p_j50",
+        "ap_fs": 100000.0,
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4254
+      },
+      "baseline_ap0": {
+        "n_gates": 12,
+        "mean_count": 30303.083333333332,
+        "sigma_n_emp": 0.2886751345948129,
+        "p1": 0.9166666666666666,
+        "h_inf_bit": 0.12553088208385899,
+        "lag1_corr": -0.10000000000000002,
+        "race_per_gate": 0.0
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 30303.016,
+        "sigma_n_emp": 0.6135935087563883,
+        "p1": 0.64,
+        "h_inf_bit": 0.6438561897747247,
+        "lag1_corr": 0.021150844002917907,
+        "race_per_gate": 540.666
+      },
+      "wall_s": 465.1,
+      "attribution": {
+        "race_rate_geometric_per_gate": 551,
+        "race_bit_rate_bps_h_inf": 64,
+        "sim_s1_dff_estimate_bps": 758264.0
+      },
+      "checks": [
+        {
+          "name": "race rate within [0.5, 2.0]x of geometric model (551/gate)",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "q rising-edge rate within [0.1, 0.5] x F_B",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "ap11_j0",
+        "ap_fs": 11010000.0,
+        "sigma_c_ps": 0.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4255
+      },
+      "baseline_ap0": {
+        "n_gates": 12,
+        "mean_count": 30303.083333333332,
+        "sigma_n_emp": 0.2886751345948129,
+        "p1": 0.9166666666666666,
+        "h_inf_bit": 0.12553088208385899,
+        "lag1_corr": -0.10000000000000002,
+        "race_per_gate": 0.0
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 22728.856,
+        "sigma_n_emp": 77.51655886193343,
+        "p1": 0.5,
+        "h_inf_bit": 1.0,
+        "lag1_corr": -0.11423293172690768,
+        "race_per_gate": 60606.06
+      },
+      "wall_s": 222.7,
+      "attribution": {
+        "race_rate_geometric_per_gate": 60606,
+        "race_bit_rate_bps_h_inf": 100,
+        "sim_s1_dff_estimate_bps": 758264.0
+      },
+      "checks": [
+        {
+          "name": "race rate within [0.5, 2.0]x of geometric model (60606/gate)",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "q rising-edge rate within [0.1, 0.5] x F_B",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "ap1n_j0",
+        "ap_fs": 1000000.0,
+        "sigma_c_ps": 0.0,
+        "gate_ms": 10.0,
+        "n_gates": 500,
+        "seed": 4256
+      },
+      "baseline_ap0": {
+        "n_gates": 12,
+        "mean_count": 30303.083333333332,
+        "sigma_n_emp": 0.2886751345948129,
+        "p1": 0.9166666666666666,
+        "h_inf_bit": 0.12553088208385899,
+        "lag1_corr": -0.10000000000000002,
+        "race_per_gate": 0.0
+      },
+      "run": {
+        "n_gates": 500,
+        "mean_count": 30303.03,
+        "sigma_n_emp": 0.17075806462145948,
+        "p1": 0.97,
+        "h_inf_bit": 0.043943347587597055,
+        "lag1_corr": -0.030991735537190084,
+        "race_per_gate": 0.0
+      },
+      "wall_s": 200.2,
+      "attribution": {
+        "race_rate_geometric_per_gate": 0,
+        "race_bit_rate_bps_h_inf": 4,
+        "sim_s1_dff_estimate_bps": 758264.0
+      },
+      "checks": [
+        {
+          "name": "race rate within [0.5, 2.0]x of geometric model (0/gate)",
+          "pass": true
+        },
+        {
+          "name": "h_inf within [0, 1.0] bit (LSB bound)",
+          "pass": true
+        },
+        {
+          "name": "q rising-edge rate within [0.1, 0.5] x F_B",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    }
+  ]
+}

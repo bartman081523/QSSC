@@ -1,0 +1,16 @@
+# qucs-s transient waveform dumps (up to ~200 MB each, >1 GB per run) and run
+# logs -- regenerable via sim/qucs/sim_qucs.py; only the small circuit decks,
+# timing stamps and replay scripts in _build/ are committed.
+sim/qucs/_build/*.dat
+sim/qucs/_build/*.log
+
+# Fab deliverables override the root policy (which ignores *.drl/*.gbr for the
+# derived hardware/pcb gerbers): this tree is a self-contained fab package --
+# gerbers + NPTH/PTH drills + drill maps + pos.csv. Regenerate from
+# kicad/eco_entropycore.kicad_pcb with kicad-cli pcb export gerbers/drill/pos.
+!kicad/gerbers/*.drl
+!kicad/gerbers/*.gbr
+
+# Project-local footprint-lib table (the root rules ignore fp-lib-table
+# globally); the trimmed libs/ snapshot it points at is committed beside it.
+!kicad/fp-lib-table

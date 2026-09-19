@@ -1,0 +1,527 @@
+{
+  "grade": "sim_qucs v3 (qucsator_rf 1.0.7 / Qucs-S 26.1.1)",
+  "pre_registered": {
+    "reference": "pump_results.json @ commit d576511 (ngspice, pre-committed) + ngspice 50 ms settled re-runs written by this driver as ngspice_ref_50ms (same engine, same deck, longer settle -- NOT a band change)",
+    "engine": "qucsator_rf 1.0.7 (Qucs-S 26.1.1 AppImage, no Docker)",
+    "configs": [
+      {
+        "name": "f5_c100n",
+        "f_mhz": 5.0,
+        "c17": "100n",
+        "as_drawn": true
+      },
+      {
+        "name": "f9p09_c100n",
+        "f_mhz": 9.09,
+        "c17": "100n",
+        "as_drawn": true
+      },
+      {
+        "name": "f12p5_c100n",
+        "f_mhz": 12.5,
+        "c17": "100n",
+        "as_drawn": true
+      },
+      {
+        "name": "f9p09_c10n",
+        "f_mhz": 9.09,
+        "c17": "10n"
+      },
+      {
+        "name": "f9p09_c1n",
+        "f_mhz": 9.09,
+        "c17": "1n"
+      },
+      {
+        "name": "f9p09_c470p",
+        "f_mhz": 9.09,
+        "c17": "470p"
+      },
+      {
+        "name": "f9p09_c220p",
+        "f_mhz": 9.09,
+        "c17": "220p"
+      }
+    ],
+    "checks": {
+      "vp_avg_abs_v": 0.15,
+      "iz_ratio_band": [
+        0.5,
+        2.0
+      ],
+      "vp_pp_max_v": 0.05,
+      "m1_min_min_v": 2.9,
+      "peak_max_a": 0.025
+    },
+    "settle": {
+      "stop_ms": 12.0,
+      "max_extensions": 1,
+      "stationarity_gate_v": 0.002,
+      "pass_a_grid_s": 3e-07,
+      "derivation": "pass B (100 us window) inherits the pass A IC error: in-window decay factor 1 - e^(-50us/tau) = 0.026 at tau ~ 1.9 ms, so vp_avg bias ~ 0.99*delta; the vp_avg band 0.15 V then needs delta_IC <= 0.05 V (3x margin), i.e. drift gate 2 mV over 100 us (drift = delta*100us/tau -> delta ~ 0.038 V). drift(12 ms) = 27.5 mV * e^(-(12-4)/1.9) ~ 0.55 mV.",
+      "version": "v3 (pilot-measured, re-registered before any entropy run: v2's analytic tau = max(C19/(f*C17), R8*C19) = 10 ms over-provisioned 5x -- the measured envelope tau_env ~ 1.9-2.1 ms (m_mi200.dat, 4 ms hard-edge run) sets stop 12 ms; 60 ms extrapolated to ~44 h wall, impossible. Soft DC-parity edges (Tr=Tf=20n, 5.6x faster: non-conv 2869 vs 93482) shift the settle trajectory by -0.4 V at 4 ms -> REJECTED for pass A (waveform is a physics change, not a solver choice). vntol/MaxIter/MaxStep/Method=Gear: inert or slower. trap/Gear/relaxTSRH/relaxTSRL all abort with Jacobian singular at t=3.035e-4; only relaxTSR survives. Wall cost ~ non-convergence events, not grid size: 300 ns saved grid is output-only, identical physics)"
+    },
+    "pass_b": {
+      "start_ms": 4.9,
+      "stop_ms": 5.0,
+      "points": 200001,
+      "meas_from_ms": 4.95,
+      "step_ns": 0.5
+    },
+    "falsifier": "a config whose (vp_avg, iz_avg, vp_pp, m1_min, peaks) cannot be reconciled with the ngspice reference row within the bands above AND survives the deck-bug audit -> unattributed cross-engine discordance"
+  },
+  "configs": [
+    {
+      "config": {
+        "name": "f5_c100n",
+        "f_mhz": 5.0,
+        "c17": "100n",
+        "as_drawn": true
+      },
+      "pass_a": {
+        "vp_ss": 5.833742,
+        "stop_ms": 12.0,
+        "wall_s": 3245.7,
+        "tau_pump_s": 2e-05,
+        "tau_zener_s": 0.01,
+        "drift_v": 0.0006811298430982049,
+        "converged": true
+      },
+      "measures": {
+        "vp_avg": 5.84868517,
+        "vp_pp": 6.218e-05,
+        "vz_avg": 5.12426466,
+        "m1_min": 3.00341643,
+        "m1_max": 6.14030841,
+        "id2_pk": 0.00465674,
+        "id3_pk": 0.00468966,
+        "iclk_pk": 0.00751006,
+        "iz_avg": 0.00072442,
+        "wall_s": 1927.3
+      },
+      "ngspice_ref_50ms": {
+        "f_clk_mhz": 5.0,
+        "c17": "100n",
+        "vp_avg": 5.8509,
+        "vp_pp": 9.54e-06,
+        "vz_avg": 5.12443,
+        "m1_min": 3.00361,
+        "m1_max": 6.14232,
+        "id2_pk": 0.00471701,
+        "id3_pk": 0.0047393,
+        "iclk_pk": 0.00788276,
+        "iz_avg": 0.00072647
+      },
+      "checks": [
+        {
+          "name": "vp_avg within 0.15 V of ngspice (5.851 V)",
+          "pass": true
+        },
+        {
+          "name": "iz_avg within [0.5, 2.0]x of ngspice (0.726 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (m1_min > 2.9 V)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "f9p09_c100n",
+        "f_mhz": 9.09,
+        "c17": "100n",
+        "as_drawn": true
+      },
+      "pass_a": {
+        "vp_ss": 5.809977,
+        "stop_ms": 12.0,
+        "wall_s": 5563.8,
+        "tau_pump_s": 1.1001100110011001e-05,
+        "tau_zener_s": 0.01,
+        "drift_v": 0.0008617171910483279,
+        "converged": true
+      },
+      "measures": {
+        "vp_avg": 5.82957683,
+        "vp_pp": 7.863e-05,
+        "vz_avg": 5.12283075,
+        "m1_min": 2.99885929,
+        "m1_max": 6.12085571,
+        "id2_pk": 0.00465504,
+        "id3_pk": 0.00472235,
+        "iclk_pk": 0.00753756,
+        "iz_avg": 0.00070675,
+        "wall_s": 3241.8
+      },
+      "ngspice_ref_50ms": {
+        "f_clk_mhz": 9.09,
+        "c17": "100n",
+        "vp_avg": 5.83289,
+        "vp_pp": 6.21e-06,
+        "vz_avg": 5.12308,
+        "m1_min": 2.99918,
+        "m1_max": 6.12384,
+        "id2_pk": 0.00471497,
+        "id3_pk": 0.00476246,
+        "iclk_pk": 0.00790289,
+        "iz_avg": 0.00070981
+      },
+      "checks": [
+        {
+          "name": "vp_avg within 0.15 V of ngspice (5.833 V)",
+          "pass": true
+        },
+        {
+          "name": "iz_avg within [0.5, 2.0]x of ngspice (0.710 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (m1_min > 2.9 V)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "f12p5_c100n",
+        "f_mhz": 12.5,
+        "c17": "100n",
+        "as_drawn": true
+      },
+      "pass_a": {
+        "vp_ss": 5.783516,
+        "stop_ms": 12.0,
+        "wall_s": 7188.9,
+        "tau_pump_s": 8.000000000000001e-06,
+        "tau_zener_s": 0.01,
+        "drift_v": 0.001072882795443597,
+        "converged": true
+      },
+      "measures": {
+        "vp_avg": 5.80879801,
+        "vp_pp": 0.0001034,
+        "vz_avg": 5.12125451,
+        "m1_min": 2.99435733,
+        "m1_max": 6.09973831,
+        "id2_pk": 0.00465006,
+        "id3_pk": 0.00476062,
+        "iclk_pk": 0.00756915,
+        "iz_avg": 0.00068754,
+        "wall_s": 4154.2
+      },
+      "ngspice_ref_50ms": {
+        "f_clk_mhz": 12.5,
+        "c17": "100n",
+        "vp_avg": 5.81368,
+        "vp_pp": 5.09e-06,
+        "vz_avg": 5.12162,
+        "m1_min": 2.99485,
+        "m1_max": 6.10413,
+        "id2_pk": 0.0047134,
+        "id3_pk": 0.00478828,
+        "iclk_pk": 0.00792512,
+        "iz_avg": 0.00069206
+      },
+      "checks": [
+        {
+          "name": "vp_avg within 0.15 V of ngspice (5.814 V)",
+          "pass": true
+        },
+        {
+          "name": "iz_avg within [0.5, 2.0]x of ngspice (0.692 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (m1_min > 2.9 V)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "f9p09_c10n",
+        "f_mhz": 9.09,
+        "c17": "10n"
+      },
+      "pass_a": {
+        "vp_ss": 5.806513,
+        "stop_ms": 12.0,
+        "wall_s": 458.3,
+        "tau_pump_s": 0.00011001100110011001,
+        "tau_zener_s": 0.01,
+        "drift_v": 0.0008503900536567244,
+        "converged": true
+      },
+      "measures": {
+        "vp_avg": 5.82624345,
+        "vp_pp": 6.896e-05,
+        "vz_avg": 5.1225791,
+        "m1_min": 2.99835968,
+        "m1_max": 6.1182308,
+        "id2_pk": 0.00465455,
+        "id3_pk": 0.00472026,
+        "iclk_pk": 0.00753075,
+        "iz_avg": 0.00070366,
+        "wall_s": 309.8
+      },
+      "ngspice_ref_50ms": {
+        "f_clk_mhz": 9.09,
+        "c17": "10n",
+        "vp_avg": 5.82886,
+        "vp_pp": 6.19e-06,
+        "vz_avg": 5.12277,
+        "m1_min": 2.99864,
+        "m1_max": 6.12057,
+        "id2_pk": 0.00471253,
+        "id3_pk": 0.0047594,
+        "iclk_pk": 0.00789414,
+        "iz_avg": 0.00070609
+      },
+      "checks": [
+        {
+          "name": "vp_avg within 0.15 V of ngspice (5.829 V)",
+          "pass": true
+        },
+        {
+          "name": "iz_avg within [0.5, 2.0]x of ngspice (0.706 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (m1_min > 2.9 V)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "f9p09_c1n",
+        "f_mhz": 9.09,
+        "c17": "1n"
+      },
+      "pass_a": {
+        "vp_ss": 5.759816,
+        "stop_ms": 12.0,
+        "wall_s": 421.8,
+        "tau_pump_s": 0.0011001100110011,
+        "tau_zener_s": 0.01,
+        "drift_v": 0.0009851051399385469,
+        "converged": true
+      },
+      "measures": {
+        "vp_avg": 5.78291035,
+        "vp_pp": 8.144e-05,
+        "vz_avg": 5.11926455,
+        "m1_min": 2.99308127,
+        "m1_max": 6.08236822,
+        "id2_pk": 0.00465096,
+        "id3_pk": 0.00471408,
+        "iclk_pk": 0.00747326,
+        "iz_avg": 0.00066365,
+        "wall_s": 238.3
+      },
+      "ngspice_ref_50ms": {
+        "f_clk_mhz": 9.09,
+        "c17": "1n",
+        "vp_avg": 5.78435,
+        "vp_pp": 5.96e-06,
+        "vz_avg": 5.11937,
+        "m1_min": 2.99344,
+        "m1_max": 6.08314,
+        "id2_pk": 0.00468503,
+        "id3_pk": 0.00472917,
+        "iclk_pk": 0.00780904,
+        "iz_avg": 0.00066498
+      },
+      "checks": [
+        {
+          "name": "vp_avg within 0.15 V of ngspice (5.784 V)",
+          "pass": true
+        },
+        {
+          "name": "iz_avg within [0.5, 2.0]x of ngspice (0.665 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (m1_min > 2.9 V)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "f9p09_c470p",
+        "f_mhz": 9.09,
+        "c17": "470p"
+      },
+      "pass_a": {
+        "vp_ss": 5.679005,
+        "stop_ms": 12.0,
+        "wall_s": 480.3,
+        "tau_pump_s": 0.002340659597874681,
+        "tau_zener_s": 0.01,
+        "drift_v": 0.0015692460769045624,
+        "converged": true
+      },
+      "measures": {
+        "vp_avg": 5.71784163,
+        "vp_pp": 0.00014842,
+        "vz_avg": 5.11412133,
+        "m1_min": 2.98721452,
+        "m1_max": 6.02516097,
+        "id2_pk": 0.0046507,
+        "id3_pk": 0.00471019,
+        "iclk_pk": 0.00740915,
+        "iz_avg": 0.00060372,
+        "wall_s": 256.6
+      },
+      "ngspice_ref_50ms": {
+        "f_clk_mhz": 9.09,
+        "c17": "470p",
+        "vp_avg": 5.72145,
+        "vp_pp": 5.64e-06,
+        "vz_avg": 5.11441,
+        "m1_min": 2.98818,
+        "m1_max": 6.02774,
+        "id2_pk": 0.00465035,
+        "id3_pk": 0.00468918,
+        "iclk_pk": 0.00770725,
+        "iz_avg": 0.00060704
+      },
+      "checks": [
+        {
+          "name": "vp_avg within 0.15 V of ngspice (5.721 V)",
+          "pass": true
+        },
+        {
+          "name": "iz_avg within [0.5, 2.0]x of ngspice (0.607 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (m1_min > 2.9 V)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    {
+      "config": {
+        "name": "f9p09_c220p",
+        "f_mhz": 9.09,
+        "c17": "220p"
+      },
+      "pass_a": {
+        "vp_ss": 5.588231,
+        "stop_ms": 24.0,
+        "wall_s": 1386.2,
+        "tau_pump_s": 0.005000500050005001,
+        "tau_zener_s": 0.01,
+        "drift_v": 0.000159139724050128,
+        "converged": true
+      },
+      "measures": {
+        "vp_avg": 5.59210332,
+        "vp_pp": 2.367e-05,
+        "vz_avg": 5.10347433,
+        "m1_min": 2.9813734,
+        "m1_max": 5.90750275,
+        "id2_pk": 0.00460094,
+        "id3_pk": 0.00464868,
+        "iclk_pk": 0.00723512,
+        "iz_avg": 0.00048863,
+        "wall_s": 222.8
+      },
+      "ngspice_ref_50ms": {
+        "f_clk_mhz": 9.09,
+        "c17": "220p",
+        "vp_avg": 5.58574,
+        "vp_pp": 5.31e-06,
+        "vz_avg": 5.1029,
+        "m1_min": 2.98057,
+        "m1_max": 5.90217,
+        "id2_pk": 0.00455411,
+        "id3_pk": 0.00458589,
+        "iclk_pk": 0.00748307,
+        "iz_avg": 0.00048284
+      },
+      "checks": [
+        {
+          "name": "vp_avg within 0.15 V of ngspice (5.586 V)",
+          "pass": true
+        },
+        {
+          "name": "iz_avg within [0.5, 2.0]x of ngspice (0.483 mA)",
+          "pass": true
+        },
+        {
+          "name": "ripple < 50 mV pp",
+          "pass": true
+        },
+        {
+          "name": "M1 trough clamped at 3V3 - Vf (m1_min > 2.9 V)",
+          "pass": true
+        },
+        {
+          "name": "peak currents < 25 mA (HC04 port limit)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    }
+  ],
+  "note": "all_pass is cross-engine self-consistency under the pre-registered bands vs the ngspice reference, NOT a hardware go/no-go; as_drawn rows carry the design verdict, C17 sweep rows are margin probes."
+}

@@ -1,0 +1,131 @@
+{
+  "grade": "sim_s3 v1 (frequency-domain, numpy)",
+  "topology": "BPW34 + 525 nm LED (R18 330R, ~1 mA) -> TIA (R12 470k || C11 4.7p) -> C12 100n -> x-100 stage (R14 1M / R13 10k, finding F1) -> LP 15.9 kHz -> ADC1_CH1 (IO2)",
+  "params": {
+    "i_ph_max_uA": 3.3,
+    "tia_ng_plateau": 9.5,
+    "f_tia_cl_khz": 105.1,
+    "f_stage2_khz": 10.0,
+    "f_lp_khz": 15.92,
+    "led_current_ma": 1.06,
+    "g4_shot_regime_i_min_uA": 0.5
+  },
+  "coupling_sweep": [
+    {
+      "led_pd_distance_mm": 5.0,
+      "i_ph_uA": 3.342,
+      "saturates_first_stage": true,
+      "sigma_out_mv": 4.819,
+      "sigma_total_lsb": 6.48,
+      "shot_share_of_var": 0.967,
+      "bits_per_sample": 4.74,
+      "indep_bit_rate_kbps": 94.9,
+      "cond_bit_rate_kbps": 15.8
+    },
+    {
+      "led_pd_distance_mm": 8.0,
+      "i_ph_uA": 1.306,
+      "saturates_first_stage": false,
+      "sigma_out_mv": 3.102,
+      "sigma_total_lsb": 4.59,
+      "shot_share_of_var": 0.919,
+      "bits_per_sample": 4.25,
+      "indep_bit_rate_kbps": 84.9,
+      "cond_bit_rate_kbps": 14.2
+    },
+    {
+      "led_pd_distance_mm": 10.0,
+      "i_ph_uA": 0.836,
+      "saturates_first_stage": false,
+      "sigma_out_mv": 2.547,
+      "sigma_total_lsb": 4.03,
+      "shot_share_of_var": 0.879,
+      "bits_per_sample": 4.06,
+      "indep_bit_rate_kbps": 81.2,
+      "cond_bit_rate_kbps": 13.5
+    },
+    {
+      "led_pd_distance_mm": 15.0,
+      "i_ph_uA": 0.371,
+      "saturates_first_stage": false,
+      "sigma_out_mv": 1.84,
+      "sigma_total_lsb": 3.39,
+      "shot_share_of_var": 0.764,
+      "bits_per_sample": 3.81,
+      "indep_bit_rate_kbps": 76.1,
+      "cond_bit_rate_kbps": 12.7
+    },
+    {
+      "led_pd_distance_mm": 20.0,
+      "i_ph_uA": 0.209,
+      "saturates_first_stage": false,
+      "sigma_out_mv": 1.517,
+      "sigma_total_lsb": 3.13,
+      "shot_share_of_var": 0.646,
+      "bits_per_sample": 3.69,
+      "indep_bit_rate_kbps": 73.9,
+      "cond_bit_rate_kbps": 12.3
+    }
+  ],
+  "g4_exponent_model": {
+    "i_ph_sweep_uA": [
+      0.2,
+      0.5,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "sigma_mv": [
+      1.498,
+      2.061,
+      2.754,
+      3.776,
+      4.576
+    ],
+    "fitted_exponent": 0.414,
+    "caveat": "exponent 0.5 holds only where shot noise dominates; G4 must measure at I_ph >= ~1 uA and subtract the dark (op-amp/Johnson) floor."
+  },
+  "nominal": {
+    "led_pd_distance_mm": 10.0,
+    "i_ph_uA": 0.836,
+    "saturates_first_stage": false,
+    "sigma_out_mv": 2.547,
+    "sigma_total_lsb": 4.03,
+    "shot_share_of_var": 0.879,
+    "bits_per_sample": 4.06,
+    "indep_bit_rate_kbps": 81.2,
+    "cond_bit_rate_kbps": 13.5
+  },
+  "checks": [
+    {
+      "name": "first-stage saturation bound I_ph_max ~ 3.3 uA (R12 470k, VREF-centered)",
+      "pass": true
+    },
+    {
+      "name": "at 10 mm coupling the shot term dominates the TIA input noise (share > 0.8) -> G4 exponent measurable",
+      "pass": true
+    },
+    {
+      "name": "at 10 mm coupling: no first-stage saturation",
+      "pass": true
+    },
+    {
+      "name": "TIA closed-loop BW >= 50 kHz (GBW / (1 + Cd/Cf))",
+      "pass": true
+    },
+    {
+      "name": "stage-2 BW (GBW/gain) ~ 10 kHz closes the band (finding F1)",
+      "pass": true
+    },
+    {
+      "name": "sigma_total >= 3 LSB at nominal coupling (above ADC floor)",
+      "pass": true
+    },
+    {
+      "name": "modeled G4 exponent in the swept range: 0.5 +- 0.15",
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "note": "coupling geometry (LED-PD distance) is Grade C and is the main unknown; the sweep brackets 5-20 mm.  G1 (M3) measures the real assembly; R18 (330R) is the tuning element if the photocurrent lands too high/low."
+}

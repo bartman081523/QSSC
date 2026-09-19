@@ -1,0 +1,884 @@
+{
+  "suite": "qssc-eco pre-bring-up simulation v1",
+  "modules": {
+    "sim_power": {
+      "grade": "sim_power v1",
+      "i_3v3_typ_a": 0.084455,
+      "p_3v3_typ_w": 0.2787,
+      "budget_rows": [
+        {
+          "item": "U1 ESP32-S3 active no-RF",
+          "i_3v3_a": 0.045,
+          "grade": "B"
+        },
+        {
+          "item": "U3/U4 TLV9002 quiescent (4 amps)",
+          "i_3v3_a": 0.0024,
+          "grade": "B"
+        },
+        {
+          "item": "U5/U6/U7 74HC dynamic (rings + pump driver)",
+          "i_3v3_a": 0.03267,
+          "grade": "C"
+        },
+        {
+          "item": "D5 S3 illuminator @1 mA",
+          "i_3v3_a": 0.001,
+          "grade": "C"
+        },
+        {
+          "item": "D6/D7 LEDs (power + status) @2 mA",
+          "i_3v3_a": 0.002,
+          "grade": "C"
+        },
+        {
+          "item": "ME6211 Iq",
+          "i_3v3_a": 5.5e-05,
+          "grade": "B"
+        },
+        {
+          "item": "pump input current (I_z ~ 0.75 mA @ 5.85 V)",
+          "i_3v3_a": 0.00133,
+          "grade": "C"
+        }
+      ],
+      "ldo": {
+        "part": "ME6211C33 (SOT-23-5)",
+        "dropout_headroom_v": 1.29,
+        "current_limit_a": 0.5,
+        "ok": true
+      },
+      "usb_c": {
+        "contract": "default 5 V / 500 mA (Rd 5.1k x2)",
+        "i_vbus_avg_a": 0.0602,
+        "i_vbus_peak_boot_a": 0.1166,
+        "ok": true
+      },
+      "en_rc_ms": 10.0,
+      "straps": {
+        "IO0 (BOOT, R2 pull-up + SW1)": "high -> SPI boot",
+        "IO45 (R4 pull-down)": "low -> VDD_SPI = 3.3 V",
+        "IO46 (R5 pull-down)": "low -> required",
+        "IO3 (R3 pull-up)": "high (JTAG sel, default)"
+      },
+      "kept_floor_vs_raw": 0.16666666666666666,
+      "checks": [
+        {
+          "name": "3V3 current < 50% LDO limit",
+          "pass": true
+        },
+        {
+          "name": "dropout headroom >= 300 mV at worst VBUS",
+          "pass": true
+        },
+        {
+          "name": "VBUS boot peak < 80% of 500 mA default contract",
+          "pass": true
+        },
+        {
+          "name": "EN RC delay >= 1 ms (module needs ms-scale EN)",
+          "pass": true
+        }
+      ],
+      "all_pass": true
+    },
+    "sim_s1": {
+      "grade": "sim_s1 v1 (analytic phase diffusion + Monte-Carlo LSB)",
+      "topology": "3-inv ring (U5) XOR 5-inv ring (U6) -> U7.1 -> GPIO4 PCNT; U5D buffers RING_B -> PUMP_CLK",
+      "params": {
+        "f_a_mhz": 15.15,
+        "f_b_mhz": 9.09,
+        "f_xor_toggle_mhz": 24.24,
+        "tpd_spread": 0.25
+      },
+      "sweep_rows": [
+        {
+          "sigma_c_ps": 5.0,
+          "gate_ms": 0.1,
+          "sigma_n_counts": 0.006,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 5.0,
+          "gate_ms": 1.0,
+          "sigma_n_counts": 0.019,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 5.0,
+          "gate_ms": 10.0,
+          "sigma_n_counts": 0.06,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 5.0,
+          "gate_ms": 100.0,
+          "sigma_n_counts": 0.189,
+          "p1": 0.008,
+          "h_inf_per_bit": 0.012,
+          "h_inf_rate_bps": 0.1,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 10.0,
+          "gate_ms": 0.1,
+          "sigma_n_counts": 0.012,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 10.0,
+          "gate_ms": 1.0,
+          "sigma_n_counts": 0.038,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 10.0,
+          "gate_ms": 10.0,
+          "sigma_n_counts": 0.119,
+          "p1": 0.0,
+          "h_inf_per_bit": 0.0,
+          "h_inf_rate_bps": 0.0,
+          "lag1_corr": -0.0
+        },
+        {
+          "sigma_c_ps": 10.0,
+          "gate_ms": 100.0,
+          "sigma_n_counts": 0.377,
+          "p1": 0.186,
+          "h_inf_per_bit": 0.297,
+          "h_inf_rate_bps": 3.0,
+          "lag1_corr": 0.004
+        },
+        {
+          "sigma_c_ps": 20.0,
+          "gate_ms": 0.1,
+          "sigma_n_counts": 0.024,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 20.0,
+          "gate_ms": 1.0,
+          "sigma_n_counts": 0.075,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 20.0,
+          "gate_ms": 10.0,
+          "sigma_n_counts": 0.239,
+          "p1": 0.037,
+          "h_inf_per_bit": 0.054,
+          "h_inf_rate_bps": 5.4,
+          "lag1_corr": -0.0
+        },
+        {
+          "sigma_c_ps": 20.0,
+          "gate_ms": 100.0,
+          "sigma_n_counts": 0.755,
+          "p1": 0.461,
+          "h_inf_per_bit": 0.892,
+          "h_inf_rate_bps": 8.9,
+          "lag1_corr": -0.001
+        },
+        {
+          "sigma_c_ps": 50.0,
+          "gate_ms": 0.1,
+          "sigma_n_counts": 0.06,
+          "p1": 0.0,
+          "h_inf_per_bit": -0.0,
+          "h_inf_rate_bps": -0.0,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 50.0,
+          "gate_ms": 1.0,
+          "sigma_n_counts": 0.189,
+          "p1": 0.008,
+          "h_inf_per_bit": 0.012,
+          "h_inf_rate_bps": 11.6,
+          "lag1_corr": 0.0
+        },
+        {
+          "sigma_c_ps": 50.0,
+          "gate_ms": 10.0,
+          "sigma_n_counts": 0.597,
+          "p1": 0.391,
+          "h_inf_per_bit": 0.714,
+          "h_inf_rate_bps": 71.4,
+          "lag1_corr": 0.003
+        },
+        {
+          "sigma_c_ps": 50.0,
+          "gate_ms": 100.0,
+          "sigma_n_counts": 1.887,
+          "p1": 0.501,
+          "h_inf_per_bit": 0.997,
+          "h_inf_rate_bps": 10.0,
+          "lag1_corr": -0.003
+        }
+      ],
+      "best_case": {
+        "sigma_c_ps": 50.0,
+        "gate_ms": 10.0,
+        "sigma_n_counts": 0.597,
+        "p1": 0.391,
+        "h_inf_per_bit": 0.714,
+        "h_inf_rate_bps": 71.4,
+        "lag1_corr": 0.003
+      },
+      "deterministic_beat_example": {
+        "sigma_c_ps": 5.0,
+        "gate_ms": 0.1,
+        "sigma_n_counts": 0.006,
+        "p1": 0.0,
+        "h_inf_per_bit": -0.0,
+        "h_inf_rate_bps": -0.0,
+        "lag1_corr": 0.0
+      },
+      "dff_alternative_estimate_bps": 758264.0,
+      "dff_alternative_note": "74HC74 DFF (RING_B clocks a sample of RING_A) would give ~1e6 bit/s of race events but is NOT in the BOM as drawn.",
+      "checks": [
+        {
+          "name": "ring frequencies: A ~ 15 MHz, B ~ 9 MHz, XOR toggle ~ 24 MHz",
+          "pass": true
+        },
+        {
+          "name": "PCNT-LSB entropy is jitter-limited: best swept gate yields < 150 bit/s (plan claim of >= 100 kbit/s NOT supported)",
+          "pass": true
+        },
+        {
+          "name": "deterministic-beat regime exists (sigma_n < 0.5 gives h_inf ~ 0 while weak tests pass)",
+          "pass": true
+        },
+        {
+          "name": "DFF-sampling alternative would reach 1e5-1e6 bit/s",
+          "pass": true
+        }
+      ],
+      "all_pass": true,
+      "note": "S1 as drawn (PCNT count-LSB) is entropy-poor: the raw count is deterministic, only thermal phase diffusion carries randomness.  This is a DESIGN FINDING, not a sim artifact: keep S1 as a secondary/clock source and either add a DFF sampler (M2b) or re-scope the S1 plan claim before G1."
+    },
+    "sim_s2": {
+      "grade": "sim_s2 v1 (frequency-domain, numpy)",
+      "topology": "non-inverting x101 (R9 100k / R10 1k), C10 100n + R11 1M bias, LP 15.9 kHz -> ADC1_CH0 (IO1)",
+      "params": {
+        "gain_vv": 101.0,
+        "f_amp_khz": 9.9,
+        "f_lp_khz": 15.92,
+        "f_hp_hz": 1.59,
+        "r11_johnson_nv": 128.7,
+        "adc_noise_lsb": 2.5,
+        "adc_fs_max": 40000
+      },
+      "sweep_rows": [
+        {
+          "sv_nv_per_rtHz": 10.0,
+          "f_corner_1f": 0.0,
+          "sigma_out_mv": 1.109,
+          "sigma_total_lsb": 2.85,
+          "zener_share_of_var": 0.006,
+          "bits_per_sample": 3.56,
+          "raw_bit_rate_kbps": 142.4,
+          "indep_bit_rate_kbps": 70.5,
+          "cond_bit_rate_kbps": 11.7
+        },
+        {
+          "sv_nv_per_rtHz": 50.0,
+          "f_corner_1f": 0.0,
+          "sigma_out_mv": 1.184,
+          "sigma_total_lsb": 2.9,
+          "zener_share_of_var": 0.129,
+          "bits_per_sample": 3.58,
+          "raw_bit_rate_kbps": 143.3,
+          "indep_bit_rate_kbps": 71.0,
+          "cond_bit_rate_kbps": 11.8
+        },
+        {
+          "sv_nv_per_rtHz": 200.0,
+          "f_corner_1f": 0.0,
+          "sigma_out_mv": 2.029,
+          "sigma_total_lsb": 3.55,
+          "zener_share_of_var": 0.703,
+          "bits_per_sample": 3.87,
+          "raw_bit_rate_kbps": 155.0,
+          "indep_bit_rate_kbps": 76.7,
+          "cond_bit_rate_kbps": 12.8
+        },
+        {
+          "sv_nv_per_rtHz": 500.0,
+          "f_corner_1f": 0.0,
+          "sigma_out_mv": 4.394,
+          "sigma_total_lsb": 6.0,
+          "zener_share_of_var": 0.937,
+          "bits_per_sample": 4.63,
+          "raw_bit_rate_kbps": 185.3,
+          "indep_bit_rate_kbps": 91.7,
+          "cond_bit_rate_kbps": 15.3
+        },
+        {
+          "sv_nv_per_rtHz": 1000.0,
+          "f_corner_1f": 0.0,
+          "sigma_out_mv": 8.577,
+          "sigma_total_lsb": 10.93,
+          "zener_share_of_var": 0.983,
+          "bits_per_sample": 5.5,
+          "raw_bit_rate_kbps": 219.9,
+          "indep_bit_rate_kbps": 108.9,
+          "cond_bit_rate_kbps": 18.1
+        },
+        {
+          "sv_nv_per_rtHz": 10.0,
+          "f_corner_1f": 1000.0,
+          "sigma_out_mv": 1.112,
+          "sigma_total_lsb": 2.86,
+          "zener_share_of_var": 0.013,
+          "bits_per_sample": 3.56,
+          "raw_bit_rate_kbps": 142.4,
+          "indep_bit_rate_kbps": 70.5,
+          "cond_bit_rate_kbps": 11.8
+        },
+        {
+          "sv_nv_per_rtHz": 50.0,
+          "f_corner_1f": 1000.0,
+          "sigma_out_mv": 1.27,
+          "sigma_total_lsb": 2.96,
+          "zener_share_of_var": 0.243,
+          "bits_per_sample": 3.61,
+          "raw_bit_rate_kbps": 144.4,
+          "indep_bit_rate_kbps": 71.5,
+          "cond_bit_rate_kbps": 11.9
+        },
+        {
+          "sv_nv_per_rtHz": 200.0,
+          "f_corner_1f": 1000.0,
+          "sigma_out_mv": 2.737,
+          "sigma_total_lsb": 4.22,
+          "zener_share_of_var": 0.837,
+          "bits_per_sample": 4.12,
+          "raw_bit_rate_kbps": 164.9,
+          "indep_bit_rate_kbps": 81.7,
+          "cond_bit_rate_kbps": 13.6
+        },
+        {
+          "sv_nv_per_rtHz": 500.0,
+          "f_corner_1f": 1000.0,
+          "sigma_out_mv": 6.356,
+          "sigma_total_lsb": 8.27,
+          "zener_share_of_var": 0.97,
+          "bits_per_sample": 5.1,
+          "raw_bit_rate_kbps": 203.8,
+          "indep_bit_rate_kbps": 100.9,
+          "cond_bit_rate_kbps": 16.8
+        },
+        {
+          "sv_nv_per_rtHz": 1000.0,
+          "f_corner_1f": 1000.0,
+          "sigma_out_mv": 12.567,
+          "sigma_total_lsb": 15.79,
+          "zener_share_of_var": 0.992,
+          "bits_per_sample": 6.03,
+          "raw_bit_rate_kbps": 241.1,
+          "indep_bit_rate_kbps": 119.4,
+          "cond_bit_rate_kbps": 19.9
+        },
+        {
+          "sv_nv_per_rtHz": 10.0,
+          "f_corner_1f": 10000.0,
+          "sigma_out_mv": 1.146,
+          "sigma_total_lsb": 2.88,
+          "zener_share_of_var": 0.07,
+          "bits_per_sample": 3.57,
+          "raw_bit_rate_kbps": 142.9,
+          "indep_bit_rate_kbps": 70.7,
+          "cond_bit_rate_kbps": 11.8
+        },
+        {
+          "sv_nv_per_rtHz": 50.0,
+          "f_corner_1f": 10000.0,
+          "sigma_out_mv": 1.874,
+          "sigma_total_lsb": 3.41,
+          "zener_share_of_var": 0.652,
+          "bits_per_sample": 3.82,
+          "raw_bit_rate_kbps": 152.7,
+          "indep_bit_rate_kbps": 75.6,
+          "cond_bit_rate_kbps": 12.6
+        },
+        {
+          "sv_nv_per_rtHz": 200.0,
+          "f_corner_1f": 10000.0,
+          "sigma_out_mv": 6.154,
+          "sigma_total_lsb": 8.03,
+          "zener_share_of_var": 0.968,
+          "bits_per_sample": 5.05,
+          "raw_bit_rate_kbps": 202.1,
+          "indep_bit_rate_kbps": 100.1,
+          "cond_bit_rate_kbps": 16.7
+        },
+        {
+          "sv_nv_per_rtHz": 500.0,
+          "f_corner_1f": 10000.0,
+          "sigma_out_mv": 15.174,
+          "sigma_total_lsb": 18.99,
+          "zener_share_of_var": 0.995,
+          "bits_per_sample": 6.29,
+          "raw_bit_rate_kbps": 251.8,
+          "indep_bit_rate_kbps": 124.6,
+          "cond_bit_rate_kbps": 20.8
+        },
+        {
+          "sv_nv_per_rtHz": 1000.0,
+          "f_corner_1f": 10000.0,
+          "sigma_out_mv": 30.288,
+          "sigma_total_lsb": 37.67,
+          "zener_share_of_var": 0.999,
+          "bits_per_sample": 7.28,
+          "raw_bit_rate_kbps": 291.3,
+          "indep_bit_rate_kbps": 144.2,
+          "cond_bit_rate_kbps": 24.0
+        }
+      ],
+      "nominal": {
+        "sv_nv_per_rtHz": 200.0,
+        "f_corner_1f": 0.0,
+        "sigma_out_mv": 2.029,
+        "sigma_total_lsb": 3.55,
+        "zener_share_of_var": 0.703,
+        "bits_per_sample": 3.87,
+        "raw_bit_rate_kbps": 155.0,
+        "indep_bit_rate_kbps": 76.7,
+        "cond_bit_rate_kbps": 12.8
+      },
+      "checks": [
+        {
+          "name": "zener channel BW = min(GBW/gain, R16/C13) = ~9.9 kHz",
+          "pass": true
+        },
+        {
+          "name": "HP corner 1.6 Hz (R11 1M bias, C10 100n coupling)",
+          "pass": true
+        },
+        {
+          "name": "nominal sigma_total >= 3 LSB rms (source must dominate the ADC noise floor, ADC ~2.5 LSB Grade C)",
+          "pass": true
+        },
+        {
+          "name": "nominal decorrelated rate >= 20 kbit/s (plan target 5-20 kbit/s)",
+          "pass": true
+        },
+        {
+          "name": "output swing: 10 sigma < VREF headroom (1.65 V)",
+          "pass": true
+        }
+      ],
+      "all_pass": true,
+      "note": "zener excess-noise PSD is Grade C: the sweep brackets the literature range for 5.1 V zeners at < 1 mA; G1 (M3) measures the actual device."
+    },
+    "sim_s3": {
+      "grade": "sim_s3 v1 (frequency-domain, numpy)",
+      "topology": "BPW34 + 525 nm LED (R18 330R, ~1 mA) -> TIA (R12 470k || C11 4.7p) -> C12 100n -> x-100 stage (R14 1M / R13 10k, finding F1) -> LP 15.9 kHz -> ADC1_CH1 (IO2)",
+      "params": {
+        "i_ph_max_uA": 3.3,
+        "tia_ng_plateau": 9.5,
+        "f_tia_cl_khz": 105.1,
+        "f_stage2_khz": 10.0,
+        "f_lp_khz": 15.92,
+        "led_current_ma": 1.06,
+        "g4_shot_regime_i_min_uA": 0.5
+      },
+      "coupling_sweep": [
+        {
+          "led_pd_distance_mm": 5.0,
+          "i_ph_uA": 3.342,
+          "saturates_first_stage": true,
+          "sigma_out_mv": 4.819,
+          "sigma_total_lsb": 6.48,
+          "shot_share_of_var": 0.967,
+          "bits_per_sample": 4.74,
+          "indep_bit_rate_kbps": 94.9,
+          "cond_bit_rate_kbps": 15.8
+        },
+        {
+          "led_pd_distance_mm": 8.0,
+          "i_ph_uA": 1.306,
+          "saturates_first_stage": false,
+          "sigma_out_mv": 3.102,
+          "sigma_total_lsb": 4.59,
+          "shot_share_of_var": 0.919,
+          "bits_per_sample": 4.25,
+          "indep_bit_rate_kbps": 84.9,
+          "cond_bit_rate_kbps": 14.2
+        },
+        {
+          "led_pd_distance_mm": 10.0,
+          "i_ph_uA": 0.836,
+          "saturates_first_stage": false,
+          "sigma_out_mv": 2.547,
+          "sigma_total_lsb": 4.03,
+          "shot_share_of_var": 0.879,
+          "bits_per_sample": 4.06,
+          "indep_bit_rate_kbps": 81.2,
+          "cond_bit_rate_kbps": 13.5
+        },
+        {
+          "led_pd_distance_mm": 15.0,
+          "i_ph_uA": 0.371,
+          "saturates_first_stage": false,
+          "sigma_out_mv": 1.84,
+          "sigma_total_lsb": 3.39,
+          "shot_share_of_var": 0.764,
+          "bits_per_sample": 3.81,
+          "indep_bit_rate_kbps": 76.1,
+          "cond_bit_rate_kbps": 12.7
+        },
+        {
+          "led_pd_distance_mm": 20.0,
+          "i_ph_uA": 0.209,
+          "saturates_first_stage": false,
+          "sigma_out_mv": 1.517,
+          "sigma_total_lsb": 3.13,
+          "shot_share_of_var": 0.646,
+          "bits_per_sample": 3.69,
+          "indep_bit_rate_kbps": 73.9,
+          "cond_bit_rate_kbps": 12.3
+        }
+      ],
+      "g4_exponent_model": {
+        "i_ph_sweep_uA": [
+          0.2,
+          0.5,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "sigma_mv": [
+          1.498,
+          2.061,
+          2.754,
+          3.776,
+          4.576
+        ],
+        "fitted_exponent": 0.414,
+        "caveat": "exponent 0.5 holds only where shot noise dominates; G4 must measure at I_ph >= ~1 uA and subtract the dark (op-amp/Johnson) floor."
+      },
+      "nominal": {
+        "led_pd_distance_mm": 10.0,
+        "i_ph_uA": 0.836,
+        "saturates_first_stage": false,
+        "sigma_out_mv": 2.547,
+        "sigma_total_lsb": 4.03,
+        "shot_share_of_var": 0.879,
+        "bits_per_sample": 4.06,
+        "indep_bit_rate_kbps": 81.2,
+        "cond_bit_rate_kbps": 13.5
+      },
+      "checks": [
+        {
+          "name": "first-stage saturation bound I_ph_max ~ 3.3 uA (R12 470k, VREF-centered)",
+          "pass": true
+        },
+        {
+          "name": "at 10 mm coupling the shot term dominates the TIA input noise (share > 0.8) -> G4 exponent measurable",
+          "pass": true
+        },
+        {
+          "name": "at 10 mm coupling: no first-stage saturation",
+          "pass": true
+        },
+        {
+          "name": "TIA closed-loop BW >= 50 kHz (GBW / (1 + Cd/Cf))",
+          "pass": true
+        },
+        {
+          "name": "stage-2 BW (GBW/gain) ~ 10 kHz closes the band (finding F1)",
+          "pass": true
+        },
+        {
+          "name": "sigma_total >= 3 LSB at nominal coupling (above ADC floor)",
+          "pass": true
+        },
+        {
+          "name": "modeled G4 exponent in the swept range: 0.5 +- 0.15",
+          "pass": true
+        }
+      ],
+      "all_pass": true,
+      "note": "coupling geometry (LED-PD distance) is Grade C and is the main unknown; the sweep brackets 5-20 mm.  G1 (M3) measures the real assembly; R18 (330R) is the tuning element if the photocurrent lands too high/low."
+    },
+    "sim_pump": {
+      "grade": "sim_pump v3 (ngspice)",
+      "tool": "ngspice",
+      "models": {
+        "BAT54": "IS=3.4e-8 N=1.05 RS=0.9 CJO=12p M=0.33 BV=30 IBV=1u",
+        "BZX55C5V1": "IS=5e-14 N=1.0 RS=45 BV=5.1 IBV=1m CJO=250p",
+        "driver": "PULSE behind R = 50 ohm"
+      },
+      "ring_b_nominal_mhz": 9.09,
+      "sweeps": [
+        {
+          "f_clk_mhz": 5.0,
+          "c17": "100n",
+          "vp_avg": 5.8509,
+          "vp_pp": 9.536e-06,
+          "vz_avg": 5.12443,
+          "m1_min": 3.00361,
+          "m1_max": 6.14232,
+          "id2_pk": 0.00471701,
+          "id3_pk": 0.0047393,
+          "iclk_pk": 0.00788276,
+          "iz_avg": 0.00072647,
+          "verdict_as_drawn": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "f_clk_mhz": 9.09,
+          "c17": "100n",
+          "vp_avg": 5.83289,
+          "vp_pp": 6.21214e-06,
+          "vz_avg": 5.12308,
+          "m1_min": 2.99918,
+          "m1_max": 6.12384,
+          "id2_pk": 0.00471497,
+          "id3_pk": 0.00476246,
+          "iclk_pk": 0.00790289,
+          "iz_avg": 0.0007098100000000001,
+          "verdict_as_drawn": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "f_clk_mhz": 12.5,
+          "c17": "100n",
+          "vp_avg": 5.81368,
+          "vp_pp": 5.09052e-06,
+          "vz_avg": 5.12162,
+          "m1_min": 2.99485,
+          "m1_max": 6.10413,
+          "id2_pk": 0.0047134,
+          "id3_pk": 0.00478828,
+          "iclk_pk": 0.00792512,
+          "iz_avg": 0.0006920599999999997,
+          "verdict_as_drawn": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "f_clk_mhz": 9.09,
+          "c17": "10n",
+          "vp_avg": 5.76129,
+          "vp_pp": 0.00278179,
+          "vz_avg": 5.11757,
+          "m1_min": 2.99023,
+          "m1_max": 6.06191,
+          "id2_pk": 0.00475059,
+          "id3_pk": 0.00481079,
+          "iclk_pk": 0.00794863,
+          "iz_avg": 0.0006437200000000001,
+          "checks_fix": [
+            {
+              "name": "VPUMP in 5.2..6.4 V",
+              "pass": true
+            },
+            {
+              "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+              "pass": true
+            },
+            {
+              "name": "ripple < 50 mV pp",
+              "pass": true
+            },
+            {
+              "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+              "pass": true
+            },
+            {
+              "name": "peak currents < 25 mA (HC04 port limit)",
+              "pass": true
+            }
+          ],
+          "all_pass_fix": true
+        },
+        {
+          "f_clk_mhz": 9.09,
+          "c17": "1n",
+          "vp_avg": 5.70647,
+          "vp_pp": 0.00310772,
+          "vz_avg": 5.11319,
+          "m1_min": 2.98364,
+          "m1_max": 6.01716,
+          "id2_pk": 0.00474581,
+          "id3_pk": 0.00480461,
+          "iclk_pk": 0.00788165,
+          "iz_avg": 0.0005932800000000001,
+          "checks_fix": [
+            {
+              "name": "VPUMP in 5.2..6.4 V",
+              "pass": true
+            },
+            {
+              "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+              "pass": true
+            },
+            {
+              "name": "ripple < 50 mV pp",
+              "pass": true
+            },
+            {
+              "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+              "pass": true
+            },
+            {
+              "name": "peak currents < 25 mA (HC04 port limit)",
+              "pass": true
+            }
+          ],
+          "all_pass_fix": true
+        },
+        {
+          "f_clk_mhz": 9.09,
+          "c17": "470p",
+          "vp_avg": 5.59871,
+          "vp_pp": 0.0044359,
+          "vz_avg": 5.10405,
+          "m1_min": 2.97253,
+          "m1_max": 5.9223,
+          "id2_pk": 0.00477795,
+          "id3_pk": 0.00488119,
+          "iclk_pk": 0.0078414,
+          "iz_avg": 0.0004946599999999996,
+          "checks_fix": [
+            {
+              "name": "VPUMP in 5.2..6.4 V",
+              "pass": true
+            },
+            {
+              "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+              "pass": true
+            },
+            {
+              "name": "ripple < 50 mV pp",
+              "pass": true
+            },
+            {
+              "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+              "pass": true
+            },
+            {
+              "name": "peak currents < 25 mA (HC04 port limit)",
+              "pass": true
+            }
+          ],
+          "all_pass_fix": true
+        },
+        {
+          "f_clk_mhz": 9.09,
+          "c17": "220p",
+          "vp_avg": 5.25286,
+          "vp_pp": 0.00919539,
+          "vz_avg": 5.06517,
+          "m1_min": 2.94995,
+          "m1_max": 5.60448,
+          "id2_pk": 0.0091389,
+          "id3_pk": 0.0097548,
+          "iclk_pk": 0.00988615,
+          "iz_avg": 0.0001876899999999999,
+          "checks_fix": [
+            {
+              "name": "VPUMP in 5.2..6.4 V",
+              "pass": true
+            },
+            {
+              "name": "I_z 0.2..2 mA (BZX55C5V1 needs >= 0.2 mA, want ~1 mA)",
+              "pass": false
+            },
+            {
+              "name": "ripple < 50 mV pp",
+              "pass": true
+            },
+            {
+              "name": "M1 trough clamped at 3V3 - Vf (D3 works)",
+              "pass": true
+            },
+            {
+              "name": "peak currents < 25 mA (HC04 port limit)",
+              "pass": true
+            }
+          ],
+          "all_pass_fix": false
+        }
+      ],
+      "as_drawn_pass": true,
+      "recommended_c17": "100n (keep as drawn)",
+      "recommended": null,
+      "finding": "C17 = 100 nF PASSES AS DRAWN: VPUMP 5.81-5.85 V, I_z 0.69-0.73 mA over the whole 5.0-12.5 MHz RING_B spread, ripple < 10 uV pp, port peaks < 10 mA.  The earlier 'ratchet-limited' verdict came from a v1 deck with D1 wired forward (sim artifact, not a design defect) and from a linearized hand model outside its validity regime.  The sweep confirms larger C17 gives MORE zener current (220p -> 0.19 mA FAIL, 470p -> 0.50, 1n -> 0.59, 10n -> 0.64, 100n -> 0.71 mA), so the as-drawn value is kept: no schematic change."
+    }
+  },
+  "design_findings": [
+    {
+      "id": "F1",
+      "source": "sim_s3",
+      "severity": "high",
+      "title": "S3 stage-2 gain too low vs ADC noise floor",
+      "detail": "At nominal coupling (10 mm) sigma_out was 0.86 LSB < ADC noise 2.5 LSB: the observable shot share was ~11% and the G4 exponent would have been biased to 0. With R14 240k -> 1M0 (gain x24 -> x100, stage-2 BW -> ~10 kHz) the re-run gives sigma_total = 4.0 LSB, shot share 0.88, cond ~ 13.5 kbit/s: all 7 S3 checks pass.",
+      "action": "APPLIED: R14 240k -> 1M0 in tools/eco_zone_s3.py (schematic regen + ERC + BOM follow in the same commit)"
+    },
+    {
+      "id": "F2",
+      "source": "sim_s1",
+      "severity": "high",
+      "title": "S1 PCNT-LSB entropy is jitter-limited (O(1-100 bit/s))",
+      "detail": "Phase diffusion gives at best ~70 bit/s (sigma_c 50 ps, 10 ms gate); the plan claim of >= 100 kbit/s for S1 is NOT supported. The deterministic beat passes weak tests with ~0 min-entropy. A 74HC74 DFF sampler would give ~10^6 bit/s but is not in the BOM.",
+      "action": "decide before M3: add DFF sampler (new part) or re-scope the S1 claim in the honesty register"
+    },
+    {
+      "id": "F3",
+      "source": "sim_pump",
+      "severity": "info",
+      "title": "Charge pump verified as drawn (C17 = 100 nF)",
+      "detail": "Corrected deck (D1 in breakdown, cathode at ZN): VPUMP 5.81-5.85 V, I_z 0.69-0.73 mA across the whole 5.0-12.5 MHz RING_B spread, ripple < 10 uV pp, port peaks < 10 mA. The C17 sweep confirms larger C17 gives MORE zener current (220p -> 0.19 mA FAIL, 470p -> 0.50, 1n -> 0.59, 10n -> 0.64, 100n -> 0.71 mA). The earlier 'ratchet-limited FAIL' was a sim artifact (v1 deck with D1 wired forward), not a design defect.",
+      "action": "no schematic change; C17 stays 100 nF"
+    },
+    {
+      "id": "F4",
+      "source": "sim_s2",
+      "severity": "info",
+      "title": "S2 attribution shifts to thermal at weak zener",
+      "detail": "Even with a near-silent zener (10 nV/rtHz) the channel delivers ~70 kbit/s indep raw because the R11 1M Johnson term fills in. The zener share must therefore be measured (G1), not assumed; the conditioned rate target (>= 5-20 kbit/s) is met across the whole sweep.",
+      "action": "no schematic change; honesty-register note for G1"
+    }
+  ],
+  "all_modules_pass": true,
+  "note": "all_pass here is NOT a go/no-go: F1 is applied, F2 is a decision before M3, F3/F4 are verification notes."
+}
