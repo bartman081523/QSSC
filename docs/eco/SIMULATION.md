@@ -15,6 +15,7 @@ literature/design assumption (swept — G1 replaces with measurement at M3).
 | S3 shot-noise channel (after F1 fix) | PASS — 4.0 LSB, shot share 0.88 |
 | S1 ring-XOR → PCNT (as drawn) | **FAIL** — jitter-limited, see F2 |
 | Charge pump + zener bias (as drawn, C17 = 100 nF) | PASS — VPUMP 5.83 V, I_z 0.71 mA, see F3 |
+| Pump cross-engine (qucsator_rf 1.0.7, V3) | PASS — 7/7 configs, Δvp_avg ≤ 6.4 mV, see V3 |
 | Schematic changes applied | R14 240k→1M0 (F1); none from the pump (F3) |
 
 Of the two pre-fix failures, S1 (F2) is a genuine design finding; the pump
@@ -210,6 +211,39 @@ band (V3).  Schematic: rev v0.1-m2a, ERC 0/0, netlist audited (DFF_Q =
 U1.23+U8.5+TP7.1); pinout verified against TI SCLS094F §5.  Details:
 `hardware/eco/sim/hdl/README.md`.
 
+### V3 — charge-pump cross-engine with qucsator (Qucs-S)
+
+`hardware/eco/sim/qucs/` re-simulates the F1-applied, F3-passed pump deck
+with **qucsator_rf 1.0.7** (Qucs-S 26.1.1 AppImage) against the settled
+50 ms ngspice reference rows (`ngspice_ref_50ms.json`). Two SPICE-family
+engines agreeing on the design findings is the mandate; *unattributed
+discordance* is the falsifier. The driver, settle gate and checks were
+pre-registered (commit `bd30b3e`) **before** the first entropy-relevant
+run (anti-sharpshooter).
+
+Result: **7/7 configs all_pass** (pilot f9p09_c100n 5/5 checks, then all
+7 pre-registered configs concurrent). vp_avg |Δ| vs ngspice ≤ 6.4 mV
+(band 150 mV; largest Δ is the 220 pF config — the same one that needed
+the registered 24 ms settle extension, consistent with its longest-tau
+settle), I_z ratios 0.993–1.012 (band 0.5–2.0), M1 min ≥ 2.9814 V
+(trough clamp confirmed), diode/port peaks ≤ 7.57 mA (band 25 mA).
+Attributed engine-level differences (non-gated, named per the mandate):
+vp_pp numerical ripple 6–13× higher on qucsator (24–148 µV vs 5.3–9.5 µV,
+both ≪ 50 mV — rejected-step noise floor, not a deck or model
+difference), peak currents −0.4…−8 %, and vz_avg tracks ngspice to
+≤ 0.6 mV on every config (the monotone C17-sweep and f-sweep trends are
+reproduced exactly).
+
+Ledger highlights (full version in `hardware/eco/sim/qucs/README.md`):
+deck bugs caught by audit, not tuning (v1 D2 written reversed → pilot
+vp_ss ≈ 0.0001 V; qucsconv PWL/PULSE defects); only `relaxTSR="yes"`
+survives the zener-knee regime (trap/Gear/relaxTSRH/relaxTSRL abort with
+singular Jacobian); soft ramp edges **rejected** for pass A — they shift
+the settle trajectory −0.4 V (a physics change masquerading as a solver
+choice); wall cost ≈ non-convergence restarts, output grid is
+output-only (0.5 ns vs 5 ns probe: identical). Raw numbers in
+`qucs_results.json`; wall ≈ 2.9 h for all 7 configs concurrent.
+
 ## Simulation methodology notes
 
 - ngspice decks are **generated** per run (`sim_pump.py`) — diode models
@@ -236,6 +270,7 @@ U1.23+U8.5+TP7.1); pinout verified against TI SCLS094F §5.  Details:
 | `hardware/eco/sim/sim_s2.py` | `s2_results.json` | numpy FD |
 | `hardware/eco/sim/hdl/sim_hdl.py` | `hdl_results.json` | iverilog 13.0-1 (V1 cross-engine) |
 | `hardware/eco/sim/hdl/sim_dff.py` | `dff_results.json` | iverilog 13.0-1 (V2 DFF) |
+| `hardware/eco/sim/qucs/sim_qucs.py` | `qucs_results.json` | qucsator_rf 1.0.7 (V3 pump cross-engine) |
 | `hardware/eco/sim/sim_s3.py` | `s3_results.json` | numpy FD |
 
 Re-run everything: `cd hardware/eco/sim && python3 run_all.py`.

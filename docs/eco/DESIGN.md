@@ -1,20 +1,22 @@
 # QSSC-ECO EntropyCore — Design & Gate Register
 
-Safe-path QRNG prototype (no NV diamond, no FPGA). Fork-only development
-line: this directory diverges from the upstream Artix/AD7616 path; the
-audit semantics of the upstream `READ_RNG` chain (PR #53/#54) are carried
-over by construction. Plan of record: fork plan
-`qssc-fork-eco-qrng` (2026-09-09), Denkmodus SciMind4SystemicRigorMind.
+Safe-path QRNG prototype (no NV diamond, no FPGA). Independent development
+line beside the upstream Artix/AD7616 path, carried on the `hardware/eco`
+branch of the main repository; the audit semantics of the upstream
+`READ_RNG` chain (PR #53/#54) are carried over by construction. Plan of
+record: plan `qssc-fork-eco-qrng` (2026-09-09, written during the
+fork-pivot era — the tree now lives on the `hardware/eco` branch),
+Denkmodus SciMind4SystemicRigorMind.
 
-## Status (M1 complete, M2a schematic complete — 2026-09-09)
+## Status (M1 complete, M2a schematic + sim complete, M2b in progress — 2026-09-19)
 
 | Item | State |
 |------|-------|
 | M0 scaffold (`firmware/eco/`, `hardware/eco/`, `docs/eco/`) | done |
 | M1 firmware MVP on ESP32-S3 devkit (S4-only) | **done, verified on hardware** |
 | M2a KiCad schematic + ERC | **done — 0 errors / 0 warnings** (see below) |
-| M2a pre-bring-up simulation suite | **done — finding F1 folded back into the schematic** (see `SIMULATION.md`) |
-| M2b PCB layout, DRC, Gerbers + PCBWay order | open |
+| M2a pre-bring-up simulation suite | **done — finding F1 folded back into the schematic; cross-engine legs V1/V2 (iverilog) + V3 (qucsator) done** (see `SIMULATION.md`) |
+| M2b PCB layout, DRC, Gerbers + PCBWay order | **in progress** — partially routed (37 unconnected items on 5 nets: 3V3, RING_A, ADC_S2, S2AMP, GND); 11 silk/text-class DRC findings, no electrical violations; fab-package snapshot committed (`kicad/gerbers/`); PCBWay order open |
 | M3 bring-up characterization (G1, G4) | open |
 | M4 audit/API parity + full G3 | open |
 | M5 ququint monitor + research demo | open |
@@ -23,8 +25,9 @@ over by construction. Plan of record: fork plan
 
 `hardware/eco/kicad/eco_entropycore.kicad_sch` is emitted by
 `hardware/eco/tools/gen_eco_sch.py` (+ `eco_*.py` modules): KiCad-8-format
-A3 sheet, embedded `QSSC:` symbols with datasheet-verified pinouts, 70
-parts / 28 BOM rows, 47 connected nets + 30 deliberately unconnected pins.
+A3 sheet, embedded `QSSC:` symbols with datasheet-verified pinouts, 73
+placed refs (29 BOM rows / 66 parts; the rest are test points) after the
+F2 DFF addition, 47 connected nets + 30 deliberately unconnected pins.
 ERC (KiCad 10.0.6): **0 errors, 0 warnings** — `erc.json` in the same
 directory.
 
@@ -33,7 +36,10 @@ part datasheet before the ERC run): D3 anode to the 3V3 rail / cathode to
 M1 (trough clamp of the rail-clamped charge pump), R8 = 1k between VPUMP
 and ZN (zener bias feed from the charge-pump rail), R4 = IO45 pull-down
 (boot-strap polarity), and the LED orientation fix (anode top for
-D5/D6/D7, cathode to GND). Footprints are provisional until M2b.
+D5/D6/D7, cathode to GND), plus the F2-decision U8 74HC74 race-window
+sampler (RING_A → 1D, RING_B → 1CLK, 1Q → DFF_Q → IO21, decoupled by
+C21; 2026-09-11, see `SIMULATION.md`). Footprints are provisional until
+the layout is done.
 
 ERC severities `lib_symbol_issues` / `footprint_link_issues` are set to
 *ignore* in `eco_entropycore.kicad_pro` — justified: symbols are generated
@@ -51,8 +57,10 @@ out of it and was folded back into the generator: **R14 240k → 1M0** (S3
 stage-2 gain ×24 → ×100: the ×24 signal sat below the ADC noise floor).
 The charge pump passes as drawn (C17 = 100 nF) — the earlier
 "ratchet-limited" verdict was a simulation artifact (v1 deck with the
-zener D1 wired forward), not a design defect. Full findings F1–F4,
-including the S1 entropy re-scope (F2), in `docs/eco/SIMULATION.md`.
+zener D1 wired forward), not a design defect; the pump is additionally
+cross-engine validated against qucsator_rf 1.0.7 (7/7 configs, V3).
+Full findings F1–F4, the S1 entropy re-scope (F2) and its decision
+(U8 74HC74 adopted 2026-09-11), in `docs/eco/SIMULATION.md`.
 
 ### M1 verification (ESP32-S3 devkit, CH343 @ /dev/ttyACM1, 115200)
 
@@ -132,7 +140,7 @@ SHA-256 (mbedtls, bundled with the Arduino core), 48 debiased bytes in →
 | G3 | ≥ 1 Mbit conditioned output passes monobit/runs/autocorrelation/Maurer + χ² | preview-level stats ok (M1); full suite open (M4) |
 | G4 | S3 noise-vs-current exponent 0.5 ± 0.1 | open (M3); sim: with R14 1M0 the shot term carries 0.88 of the output variance at nominal coupling — measurable |
 | G5 | kept ≤ raw/2 checkable from the reply | **PASS on-device** (M1) |
-| G6 | KiCad DRC/ERC 0/0, BOM ≤ €15, hand-solderable, Gerbers+CPL | **ERC 0/0 done** (M2a); DRC/Gerbers open (M2b), BOM ≈ €9.50 |
+| G6 | KiCad DRC/ERC 0/0, BOM ≤ €15, hand-solderable, Gerbers+CPL | **ERC 0/0 done** (M2a); DRC: no electrical violations, 11 silk/text findings, routing open (M2b in progress — fab-package snapshot committed), BOM ≈ €9.50 |
 
 ## Honesty register (what this is NOT)
 
@@ -147,7 +155,9 @@ SHA-256 (mbedtls, bundled with the Arduino core), 48 debiased bytes in →
   real entropy (thermal phase diffusion), not the planned ≥ 100 kbit/s
   (simulation finding F2). Its deterministic beat *looks* random in weak
   tests with ≈ 0 min-entropy; S1 must not be credited beyond the measured
-  figure unless a DFF sampler is added (decision before M3).
+  figure — the DFF sampler decision was taken and adopted (U8 74HC74,
+  2026-09-11, `SIMULATION.md` F2), but per-race independence beyond
+  gate-level lag-1 is unmeasured until G1.
 - S2's zener share of the noise is a G1 measurement, not a construction
   guarantee: if the BZX55C5V1 runs quiet, the R11 1M Johnson term alone
   already fills the channel (simulation finding F4) — the board would then
